@@ -1,6 +1,6 @@
 {
   "version": "1.0.0-rc5",
-  "tag": "v1.0.0-rc5",
   "min_shell": "1.0.0-rc5",
-  "note": "PartySbregizz: aggiornamenti dall'app, colonna sonora dei giochi, classifica modificabile, scaletta dell'intervallo"
+  "note": "PartySbregizz: aggiornamenti dall'app, colonna sonora dei giochi, classifica modificabile, scaletta dell'intervallo",
+  "ref": "e147acb111b6e39c2e7c33c2bbf03dfa0e582efc"
 }
