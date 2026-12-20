@@ -597,3 +597,100 @@ def test_indovina_anno(P):
     v = P.view(ps[0])["game"]
     assert v["year"] == y and v["closest"][0]["id"] == ps[0].pid
     assert g.scores[ps[0].pid] == 350 and g.scores[ps[1].pid] == 175
+
+
+def test_sondaggio_automatico_svela_tutto(P):
+    host, reg, ps = setup(P, 5)
+    ctl(P, reg, "setup", id="sondaggio", opts={"rounds": 2, "fonte": "tue", "custom": "Una cosa che si porta in spiaggia\nUn animale"})
+    ctl(P, reg, "next")                       # dalla presentazione alla prima domanda
+    g = P.game
+    assert g.auto
+    for c, t in zip(ps, ["Ombrellone", "ombrellone", "Crema", "crema", "panino"]):
+        act(P, c, text=t)
+    tick(P)
+    assert g.phase == "reveal" and g.shown == 0
+    now = time.time()
+
+    def run(secs):
+        nonlocal now
+        for _ in range(int(secs * 4)):
+            now += 0.25
+            g.auto_tick(now)
+    run(4)
+    assert g.shown == 1
+    run(3)
+    assert g.shown == 2 and P.view(host)["game"]["all_shown"]
+    assert not g.scores
+    run(11)
+    assert g.round == 2 and g.phase == "answer"
+    assert g.scores[ps[0].pid] == 100 and g.scores[ps[4].pid] == 0
+
+
+def test_impostore_cambia_ogni_partita(P):
+    host, reg, ps = setup(P, 4)
+    ctl(P, reg, "setup", id="impostore", opts={"rounds": 8, "discussione": 0})
+    ctl(P, reg, "next")
+    g = P.game
+    seen = [g.imps[0]]
+    for r in range(2, 9):
+        g.round = r
+        g.next_round()
+        assert g.imps[0] != seen[-1]
+        seen.append(g.imps[0])
+    assert len(set(seen[:4])) == 4          # nei primi 4 giri tocca a tutti
+
+
+def test_classifica_modificabile(P):
+    host, reg, ps = setup(P, 3)
+    a, b, c = (x.pid for x in ps)
+    P.scores["quiz"][a] = 300
+    P.scores["giochi"][b] = 120
+    assert P.handle(reg, {"t": "score", "op": "add", "pid": a, "v": -50})["t"] == "ok"
+    assert P._evening_total(a) == 250
+    P.handle(reg, {"t": "score", "op": "set", "pid": b, "v": 1000})
+    assert P._evening_total(b) == 1000
+    P.handle(reg, {"t": "score", "op": "add", "pid": c, "v": 10})
+    board = {r["id"]: r["points"] for r in P.view(reg)["staff"]["classifica"]}
+    assert board == {a: 250, b: 1000, c: 10}
+    P.handle(reg, {"t": "score", "op": "remove", "pid": b})
+    assert b not in {r["id"] for r in P.evening_board()}
+    r = P.handle(ps[0], {"t": "score", "op": "set", "pid": a, "v": 9999})
+    assert r["t"] == "error" and P._evening_total(a) == 250          # gli ospiti no
+    P.handle(reg, {"t": "reset_scores", "kind": "tutto"})
+    assert P.evening_board() == []
+
+
+def test_musica_riordina_e_riprova(P):
+    host, reg, ps = setup(P, 1)
+    reg.last_action = 0
+    r = P.handle(reg, {"t": "gmusic", "a": "lib"})
+    q = [t["tid"] for t in P.gmusic.queue]
+    assert len(q) >= 3, r
+    reg.last_action = 0
+    P.handle(reg, {"t": "gmusic", "a": "move", "tid": q[2], "dir": -1})
+    assert [t["tid"] for t in P.gmusic.queue][1] == q[2]
+    reg.last_action = 0
+    P.handle(reg, {"t": "gmusic", "a": "next", "tid": q[-1]})
+    assert [t["tid"] for t in P.gmusic.queue][1] == q[-1]
+    # un download non riuscito resta in coda col motivo, e si puo' riprovare
+    t = {"tid": "x1", "kind": "file", "title": "prova", "state": "err", "yt": "abcdefgh", "err": "niente internet", "path": "/nope"}
+    P.gmusic.queue.append(t)
+    st = P.view(reg)["staff"]["gmusic"]
+    assert st["queue"][-1]["err"] == "niente internet"
+    P.gmusic._kick = lambda: None
+    reg.last_action = 0
+    P.handle(reg, {"t": "gmusic", "a": "retry"})
+    assert t["state"] == "wait" and t in P.gmusic.pending_yt
+
+
+def test_testo_tempi_dal_vero_avvio(P):
+    host, reg, ps = setup(P, 2)
+    ctl(P, reg, "setup", id="testo", opts={"rounds": 2})
+    ctl(P, reg, "next")
+    g = P.game
+    hv = P.view(host)["game"]
+    assert hv["clip"]["seq"] == g.clip["seq"] and len(hv["ctx_t"]) == 3
+    assert g.left() > g.clip["dur"] + 5                 # aspetta che l'audio parta davvero
+    P.handle(host, {"t": "game", "a": "clip_started", "seq": g.clip["seq"]})
+    assert g.left() <= g.clip["dur"] + 0.4
+    assert g.next_clip and g.next_clip["song"]          # il pezzo dopo si prepara prima

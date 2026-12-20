@@ -1,3 +1,4 @@
+import { initUpdates } from './updates.js';
 import { Api } from './api.js';
 import { Player, fxParamSave } from './player.js';
 import { audioCfg, saveAudioCfg, devLabel, nativeConfig } from './audiocfg.js';
@@ -101,7 +102,9 @@ async function boot() {
   off();
   if (!r.ok) {
     $('#boot-msg').innerHTML = `<span style="color:var(--err)">Il motore non è partito: ${esc(r.error)}</span><br><br>
-      <button class="btn" id="boot-retry">Riprova</button> <button class="btn" id="boot-logs">Apri registro</button> <button class="btn" id="boot-reinst">Reinstalla componenti</button>`;
+      <button class="btn" id="boot-retry">Riprova</button> <button class="btn" id="boot-logs">Apri registro</button> <button class="btn" id="boot-reinst">Reinstalla componenti</button>
+      ${(await ksb.appInfo()).updated ? '<br><br><button class="btn primary" id="boot-revert">Torna alla versione installata</button>' : ''}`;
+    if ($('#boot-revert')) $('#boot-revert').onclick = async () => { await ksb.updateRevert(); ksb.relaunch(); };
     $('.boot .bar').classList.add('hidden');
     $('#boot-retry').onclick = () => location.reload();
     $('#boot-logs').onclick = () => ksb.openLogs();
@@ -111,6 +114,7 @@ async function boot() {
   state.api = new Api(r.engine.url, r.engine.token);
   await setupLowFx();                     // prima di disegnare qualsiasi cosa (anche nella finestra TV)
   if (IS_TV) return bootTv();
+  initUpdates({ ksb, toast });
   player = new Player(state.api, { onNext: playNextInSetlist, onClose: () => refreshLibrary(), onStatus: () => reportNow() });
   $('#boot').classList.add('hidden');
   $('#shell').classList.remove('hidden');
@@ -944,7 +948,7 @@ async function bootTv() {
   $('#boot').classList.add('hidden');
   const idle = document.createElement('div');
   idle.id = 'tv-idle';
-  idle.innerHTML = '<div class="logo" style="justify-content:center"><div class="mark"><svg class="i"><use href="#i-mic"/></svg></div><div class="word" style="font-size:40px">Kara<span>Sbregizz</span></div></div><img id="tv-qr" alt=""><p>Inquadra il QR per chiedere canzoni e giocare</p>';
+  idle.innerHTML = '<div class="logo" style="justify-content:center"><div class="mark"><svg class="i"><use href="#i-mic"/></svg></div><div class="word" style="font-size:40px">Party<span>Sbregizz</span></div></div><img id="tv-qr" alt=""><p>Inquadra il QR per chiedere canzoni e giocare</p>';
   document.body.append(idle);
   player = new Player(state.api, {
     onNext: () => ksb.consoleSend({ type: 'next' }),
@@ -996,7 +1000,7 @@ async function renderSettings() {
   renderAudioSettings();
   renderTvSettings();
   $('#port-desc').textContent = 'Completa: usa la scheda NVIDIA dove c\'è, funziona anche senza. Leggera: più piccola, solo CPU (preparare brani nuovi è lento, cantare quelli pronti no).';
-  $('#set-about').textContent = `KaraSbregizz ${ai.version}${ai.portable ? ' (portatile)' : ''} · motore ${info.version || '?'} · componenti in ${ai.runtimeDir}`;
+  $('#set-about').textContent = `PartySbregizz ${ai.version}${ai.portable ? ' (portatile)' : ''} · motore ${info.version || '?'} · componenti in ${ai.runtimeDir}`;
 }
 
 $('#set-profile').onchange = async (e) => {
@@ -1235,7 +1239,7 @@ function showAudioStatus(st) {
 
 const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
 const PRIVACY_HINT = IS_MAC
-  ? 'apri <i>Impostazioni di Sistema → Privacy e sicurezza → Microfono</i> e attiva <b>KaraSbregizz</b>, poi chiudi e riapri l\'app.'
+  ? 'apri <i>Impostazioni di Sistema → Privacy e sicurezza → Microfono</i> e attiva <b>PartySbregizz</b>, poi chiudi e riapri l\'app.'
   : 'apri <i>Impostazioni di Windows → Privacy e sicurezza → Microfono</i> e attiva sia «Accesso al microfono» sia <b>«Consenti alle app desktop di accedere al microfono»</b> (il Registratore di suoni è un\'app dello Store e funziona anche quando questa voce è spenta).';
 function micProblem(html) {
   const el = $('#aud-hint'); if (!el) return toast(html.replace(/<[^>]+>/g, ''), 'err');
@@ -1491,7 +1495,7 @@ async function renderStick(ai) {
 $('#stick-go').onclick = async () => {
   const ai = await ksb.appInfo();
   const linux = ai.platform === 'linux';
-  const dest = await ksb.chooseFolder(linux ? 'Scegli la chiavetta (o la cartella dove crearla)' : 'Scegli la cartella KaraSbregizz della chiavetta');
+  const dest = await ksb.chooseFolder(linux ? 'Scegli la chiavetta (o la cartella dove crearla)' : 'Scegli la cartella PartySbregizz della chiavetta');
   if (!dest) return;
   const btn = $('#stick-go'); const bar = $('#stick-bar'); const st = $('#stick-status');
   const set = (f, m) => { if (f !== undefined) bar.querySelector('i').style.width = `${Math.round(f * 100)}%`; if (m) st.textContent = m; };
@@ -1553,7 +1557,7 @@ $('#port-go').onclick = async () => {
       libraryDir: state.info?.library_dir, modelsDir: ms.dir, keepModels: keep });
     off();
     if (!r.ok) throw new Error(r.error);
-    set(1, `Pronta: ${r.path} (${(r.size / 1073741824).toFixed(1)} GB). Copia tutta la cartella e avvia KaraSbregizz.exe.`);
+    set(1, `Pronta: ${r.path} (${(r.size / 1073741824).toFixed(1)} GB). Copia tutta la cartella e avvia PartySbregizz.exe.`);
     toast('Versione portatile creata!', 'ok');
   } catch (e) {
     st.textContent = `Errore: ${e.message}`;

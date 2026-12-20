@@ -374,6 +374,25 @@ export class Stage {
         : `<p class="st-sub" style="text-align:center">${g.phase === 'listen' ? '🎧 Ascoltate… e quando la musica si ferma, scrivete come continua!' : '✍️ Scrivete sul telefono le parole che mancano'}</p>`}
       <div class="st-foot">${rev ? '' : this.clockHtml()}<div class="st-count" id="st-count"></div></div></div>`, key) && !rev && this.runClock(g.phase === 'write' ? g.left : null, g.total);
     if (!rev) $('#st-count', this.el).textContent = g.phase === 'write' ? `${g.answered} / ${g.players} risposte` : '';
+    // le righe si accendono quando si sentono (a tempo con l'audio vero, anche se arriva in ritardo)
+    const lyr = $('.st-lyr', this.el);
+    if (lyr && g.phase === 'listen' && g.clip && g.ctx_t) {
+      lyr.classList.add('sync');
+      if (this._tSync !== key) {
+        this._tSync = key;
+        const seq = g.clip.seq, els = [...lyr.querySelectorAll('.ctx'), lyr.querySelector('.tgt')];
+        const loop = () => {
+          if (this._tSync !== key || !lyr.isConnected) return;
+          const t0 = this.clipT0?.[seq];
+          if (t0 != null) {
+            const t = (performance.now() - t0) / 1000;
+            els.forEach((el, i) => { el.classList.toggle('now', t >= g.ctx_t[i] - 0.15 && (i === 2 || t < g.ctx_t[i + 1] - 0.15)); el.classList.toggle('done', i < 2 && t >= g.ctx_t[i + 1] - 0.15); });
+          }
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+    } else if (lyr) { lyr.classList.remove('sync'); this._tSync = null; }
   }
 
   gDisegna(g) {

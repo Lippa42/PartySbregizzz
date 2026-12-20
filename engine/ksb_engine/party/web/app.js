@@ -1,4 +1,4 @@
-// KaraSbregizz — pagina per i telefoni degli ospiti e della regia.
+// PartySbregizz — pagina per i telefoni degli ospiti e della regia.
 (() => {
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
@@ -77,14 +77,14 @@
     t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
     clearTimeout(t._h); t._h = setTimeout(() => (t.className = ''), 2800);
   }
-  function send(m) {
+  function send(m, wait = 15000) {
     if (!ws || ws.readyState !== 1) { toast('Connessione in corso…', true); return Promise.resolve(null); }
     m.ref = ++ref;
     ws.send(JSON.stringify(m));
-    return new Promise((res) => { pending[m.ref] = res; setTimeout(() => { if (pending[m.ref]) { delete pending[m.ref]; res(null); } }, 15000); });
+    return new Promise((res) => { pending[m.ref] = res; setTimeout(() => { if (pending[m.ref]) { delete pending[m.ref]; res(null); } }, wait); });
   }
-  async function act(m, okMsg) {
-    const r = await send(m);
+  async function act(m, okMsg, wait) {
+    const r = await send(m, wait);
     if (r && r.t === 'error') toast(r.msg, true);
     else if (r && r.msg) toast(r.msg);
     else if (okMsg && r) toast(okMsg);
@@ -172,7 +172,7 @@
 
   // ---------------------------------------------------------------- render principale
   function tabsFor() {
-    if (S.role === 'regia') return [['approva', '✅', 'Approva'], ['karaoke', '🎤', 'Karaoke'], ['giochi', '🎲', 'Giochi'], ['intervallo', '📺', 'Intervallo'], ['mic', '🎙️', 'Microfono'], ['gente', '👥', 'Gente']];
+    if (S.role === 'regia') return [['approva', '✅', 'Approva'], ['karaoke', '🎤', 'Karaoke'], ['giochi', '🎲', 'Giochi'], ['intervallo', '📺', 'Intervallo'], ['mic', '🎙️', 'Microfono'], ['gente', '🏆', 'Punti']];
     const snd = S.sounds ? [['suoni', '🔊', 'Suoni']] : [];
     if (S.mode === 'quiz') return [['quiz', '❓', 'Quiz'], ['invia', '✍️', 'Manda'], ...snd];
     if (S.mode === 'image') return [['immagine', '🖼️', 'Indovina'], ['invia', '✍️', 'Manda'], ...snd];
@@ -489,7 +489,7 @@
         const yt = S.guest_yt !== false;
         const lb = await send({ t: 'browse', q });
         await new Promise((r) => setTimeout(r, 250));                  // il server accetta un comando ogni tanto
-        const ys = yt ? await send({ t: 'msearch', q }) : null;
+        const ys = yt ? await send({ t: 'msearch', q }, 90000) : null;
         const libs = (lb && lb.songs) || [], ytr = (ys && ys.results) || [];
         $('#mresults').innerHTML = (libs.length ? `<div class="s" style="color:var(--muted);font-size:13px;margin:6px 0">Dalla libreria</div>${libs.slice(0, 8).map((x) => `<div class="card row"><div class="grow" style="min-width:0"><div class="t">${esc(x.title)}</div><div class="s" style="color:var(--muted);font-size:13px">${esc(x.artist)}</div></div><button class="btn sm primary" data-ml="${esc(x.id)}">＋</button></div>`).join('')}` : '')
           + (ytr.length ? `<div class="s" style="color:var(--muted);font-size:13px;margin:6px 0">Da YouTube</div>${ytr.map((r) => `<div class="card res">${r.thumb ? `<img src="${esc(r.thumb)}" alt="">` : ''}<div style="flex:1;min-width:0"><div class="t">${esc(r.title)}</div><div class="s">${esc(r.channel || '')}${r.duration ? ' · ' + fmtDur(r.duration) : ''}</div></div><button class="btn sm primary" data-my="${esc(r.id)}" data-ti="${esc(r.title)}">＋</button></div>`).join('')}` : '')
@@ -836,7 +836,7 @@
     const got = new Set(g.drawn || []);
     const lp = g.last_prize;
     const banner = lp ? `<div class="tb-prize">🏅 ${PRIZE_L[lp.prize]}! ${lp.who.length ? lp.who.map((p) => `<b style="color:${esc(p.color)}">${esc(p.nick)}</b>`).join(', ') : ''}</div>` : '';
-    const head = `<div class="tb-last"><div class="tb-ball">${g.last || '–'}</div><div class="tb-smo">${esc(g.smorfia || 'Si parte!')}</div></div>${banner}
+    const head = `${banner}<div class="tb-last"><div class="tb-ball">${g.last || '–'}</div><div class="tb-smo">${esc(g.smorfia || 'Si parte!')}</div></div>
       ${g.next_prize ? `<p class="sub" style="text-align:center">Si gioca per: <b>${PRIZE_L[g.next_prize]}</b> · estratti ${got.size} / 90</p>` : ''}`;
     let body = '';
     if (g.digital && g.cards) {
@@ -1132,6 +1132,9 @@
       <label class="lbl">Effetto sopra</label><div class="chips" id="ganim">${(st.anims || []).map((a) => `<button class="chip ${(S.scene?.ganim || 'nessuna') === a ? 'on' : ''}" data-anim="${a}">${ANIMS[a] || a}</button>`).join('')}</div>
       <label class="lbl">Volume dei pezzi di canzone nei giochi: <span class="v">${Math.round((S.scene?.gvol ?? 0.7) * 100)}%</span> <small style="color:var(--muted)">(rispetto al volume del karaoke)</small></label><input type="range" id="gvol" min="0" max="1" step="0.05" value="${S.scene?.gvol ?? 0.7}">
       <label class="row" style="margin:12px 0 4px"><input type="checkbox" id="gsnd" ${st.game_sounds ? 'checked' : ''} style="width:22px;height:22px"> Suoni automatici (applausi, trombette…)</label>
+      <label class="row" style="margin:12px 0 4px"><input type="checkbox" id="gscore" ${st.settings.game_score !== false ? 'checked' : ''} style="width:22px;height:22px"> 🎼 Colonna sonora dei giochi <small style="color:var(--muted)">(uno stile per gioco; si abbassa sotto le canzoni)</small></label>
+      <label class="lbl">Volume della colonna sonora: <span class="v">${Math.round((st.settings.score_vol ?? 0.45) * 100)}%</span></label><input type="range" id="gscvol" min="0" max="1" step="0.05" value="${st.settings.score_vol ?? 0.45}">
+      <p class="sub" style="margin:4px 0 0">Se accendi la musica qui sotto (la tua playlist), suona quella al posto della colonna sonora.</p>
       ${musicHtml()}</details>`;
     const tu = S.tutorial;
     const tuHtml = tu ? `<div class="card tucard"><div class="s" style="color:var(--muted);font-size:13px">🎓 Spiegazione sullo schermo · ${esc(tu.title)} · ${tu.i + 1} di ${tu.n}</div><b>${esc(tu.emoji)} ${esc(tu.head)}</b>
@@ -1156,6 +1159,8 @@
     if ($('#ganim')) $('#ganim').onclick = (e) => { const a = e.target.closest('[data-anim]')?.dataset.anim; if (a) act({ t: 'scene', ganim: a }); };
     if ($('#gvol')) { $('#gvol').oninput = (e) => { e.target.previousElementSibling.querySelector('.v').textContent = `${Math.round(e.target.value * 100)}%`; }; $('#gvol').onchange = (e) => act({ t: 'scene', gvol: +e.target.value }); }
     if ($('#gsnd')) $('#gsnd').onchange = (e) => act({ t: 'game', a: 'sounds', on: e.target.checked });
+    if ($('#gscore')) $('#gscore').onchange = (e) => act({ t: 'settings', game_score: e.target.checked });
+    if ($('#gscvol')) { $('#gscvol').oninput = (e) => { e.target.previousElementSibling.querySelector('.v').textContent = `${Math.round(e.target.value * 100)}%`; }; $('#gscvol').onchange = (e) => act({ t: 'settings', score_vol: +e.target.value }); }
     on('tuprev', () => act({ t: 'tutorial', a: 'prev' }));
     on('tunext', () => act({ t: 'tutorial', a: 'next' }));
     on('tuclose', () => act({ t: 'tutorial', a: 'close' }));
@@ -1182,11 +1187,15 @@
       <label class="lbl">Aggiungi dalla libreria</label><div class="row"><select id="gmcoll" class="grow"><option value="">Tutta la libreria (a caso)</option>${colls.map((c) => `<option value="${esc(c.id)}" ${gm.coll === c.id ? 'selected' : ''}>${esc(c.name)} (${c.n})</option>`).join('')}</select><button class="btn sm" id="gmlib">＋</button></div>
       <label class="row" style="margin:8px 0"><input type="checkbox" id="gmvoice" ${m.voice ? 'checked' : ''} style="width:22px;height:22px"> Con la voce (se no solo la base)</label>
       <button class="btn sm block" id="gmdir">📁 Aggiungi la cartella mp3 del PC${m.folder ? '' : ' (sceglila prima sul PC)'}</button>
-      <label class="lbl">Cerca su YouTube</label><div class="row"><input type="search" id="gmq" class="grow" placeholder="es. musica anni 80" value="${esc(gm.q)}"><button class="btn sm" id="gmsearch" ${gm.busy ? 'disabled' : ''}>🔍</button></div>
+      <label class="lbl">Cerca su YouTube</label><div class="row"><input type="search" id="gmq" class="grow" placeholder="es. musica anni 80" value="${esc(gm.q)}"><button class="btn sm" id="gmsearch" ${gm.busy ? 'disabled' : ''}>${gm.busy ? '⏳' : '🔍'}</button></div>${gm.busy ? '<p class="sub">Cerco su YouTube… può volerci qualche secondo.</p>' : ''}
       ${gm.res ? `<div style="margin-top:6px">${gm.res.map((r) => `<div class="card res">${r.thumb ? `<img src="${esc(r.thumb)}" alt="">` : ''}<div style="flex:1;min-width:0"><div class="t">${esc(r.title)}</div><div class="s">${esc(r.channel || '')}${r.duration ? ' · ' + fmtDur(r.duration) : ''}</div></div><button class="btn sm primary" data-gmyt="${esc(r.id)}" data-ti="${esc(r.title)}">＋</button></div>`).join('') || '<p class="sub">Niente trovato.</p>'}</div>` : ''}
       <label class="lbl">Link di una playlist YouTube <small style="color:var(--muted)">(max 50 brani)</small></label><div class="row"><input type="url" id="gmurl" class="grow" placeholder="https://youtube.com/playlist?list=…" value="${esc(gm.url)}"><button class="btn sm" id="gmpl" ${gm.busy ? 'disabled' : ''}>＋</button></div>
-      ${m.total ? `<label class="lbl">In coda</label>${m.queue.slice(0, 40).map((t, i) => `<div class="card row gmq ${i === m.idx ? 'on' : ''}"><div class="grow" data-gmplay="${t.tid}">${i === m.idx ? '▶ ' : ''}${stl[t.state] || ''} ${esc(t.title)}${t.nick ? ` <small style="color:var(--muted)">· ${esc(t.nick)}</small>` : ''}</div><button class="btn sm" data-gmdel="${t.tid}">✕</button></div>`).join('')}${m.total > 40 ? `<p class="sub">…e altri ${m.total - 40}</p>` : ''}
-        <button class="btn sm block" id="gmclear" style="margin-top:8px">Svuota la coda</button>` : ''}`;
+      ${m.total ? `<label class="lbl">Scaletta <small style="color:var(--muted)">· tocca un brano per suonarlo subito</small></label>
+        <div id="gmlist">${m.queue.map((t, i) => `<div class="gmq ${i === m.idx ? 'on' : ''} ${t.state === 'err' ? 'bad' : ''} ${i < m.idx ? 'past' : ''}">
+          <div class="gmt" data-gmplay="${t.tid}"><span class="gmn">${i === m.idx ? '▶' : i + 1}</span><span class="grow">${stl[t.state] || ''} ${esc(t.title)}${t.nick ? ` <small>· ${esc(t.nick)}</small>` : ''}${t.err ? `<small class="gme">${esc(t.err)}</small>` : ''}</span></div>
+          <div class="gmb">${t.state === 'err' ? `<button class="btn sm" data-gmretry="${t.tid}" title="Riprova">↻</button>` : i !== m.idx && i !== m.idx + 1 ? `<button class="btn sm" data-gmnext="${t.tid}" title="Suona dopo">⏭︎ dopo</button>` : ''}<button class="btn sm" data-gmmv="${t.tid}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button class="btn sm" data-gmmv="${t.tid}" data-d="1" ${i < m.queue.length - 1 ? '' : 'disabled'}>▼</button><button class="btn sm" data-gmdel="${t.tid}">✕</button></div></div>`).join('')}</div>
+        ${m.total > m.queue.length ? `<p class="sub">…e altri ${m.total - m.queue.length}</p>` : ''}
+        <div class="row" style="margin-top:8px">${m.queue.some((t) => t.state === 'err') ? '<button class="btn sm grow" id="gmretryall">↻ Riprova i non scaricati</button>' : ''}<button class="btn sm grow" id="gmclear">Svuota la coda</button></div>` : ''}`;
   }
   function bindMusic() {
     const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
@@ -1207,8 +1216,10 @@
     on('gmsearch', async () => {
       if (!gm.q.trim()) return;
       gm.busy = true; document.activeElement?.blur?.(); re();
-      const r = await act({ t: 'gmusic', a: 'search', q: gm.q });
-      gm.busy = false; gm.res = r && r.results ? r.results : []; re();
+      const r = await act({ t: 'gmusic', a: 'search', q: gm.q }, null, 90000);
+      gm.busy = false;
+      if (!r) toast('YouTube non ha risposto: riprova tra poco', true);
+      gm.res = r && r.results ? r.results : (r ? [] : gm.res); re();
     });
     on('gmpl', async () => {
       if (!gm.url.trim()) return;
@@ -1220,6 +1231,10 @@
     V.querySelectorAll('[data-gmyt]').forEach((b) => (b.onclick = () => { b.disabled = true; b.textContent = '✓'; act({ t: 'gmusic', a: 'yt', id: b.dataset.gmyt, title: b.dataset.ti }); }));
     V.querySelectorAll('[data-gmplay]').forEach((b) => (b.onclick = () => act({ t: 'gmusic', a: 'play', tid: b.dataset.gmplay })));
     V.querySelectorAll('[data-gmdel]').forEach((b) => (b.onclick = () => act({ t: 'gmusic', a: 'remove', tid: b.dataset.gmdel })));
+    V.querySelectorAll('[data-gmmv]').forEach((b) => (b.onclick = () => act({ t: 'gmusic', a: 'move', tid: b.dataset.gmmv, dir: +b.dataset.d })));
+    V.querySelectorAll('[data-gmnext]').forEach((b) => (b.onclick = () => act({ t: 'gmusic', a: 'next', tid: b.dataset.gmnext }, 'Suona dopo questo')));
+    V.querySelectorAll('[data-gmretry]').forEach((b) => (b.onclick = () => act({ t: 'gmusic', a: 'retry', tid: b.dataset.gmretry })));
+    on('gmretryall', () => act({ t: 'gmusic', a: 'retry' }));
   }
 
   /** elenco verticale: quiz, indovina l'immagine e i giochi del catalogo; tocca per le opzioni */
@@ -1521,10 +1536,25 @@
 
   function vGente() {
     const st = S.staff; built = 'gente';
-    if (!setView(`<h2>Giocatori (${st.players_all.length})</h2>${st.players_all.map((p) => `<div class="card row"><b style="color:${esc(p.color)}">●</b><div class="grow">${esc(p.nick)} ${p.online ? '' : '<span class="pill">offline</span>'}</div><button class="btn sm no" data-k="${p.id}">Espelli</button></div>`).join('') || '<p class="sub">Ancora nessuno.</p>'}
+    const pts = new Map((st.classifica || []).map((r) => [r.id, r.points]));
+    const rows = st.players_all.map((p) => ({ ...p, points: pts.get(p.id) || 0 })).sort((x, y) => y.points - x.points || x.nick.localeCompare(y.nick));
+    const board = `<h2>🏆 Classifica della serata</h2><p class="sub" style="margin-top:-4px">Tocca i punti per scriverli a mano.</p>
+      ${rows.map((p, i) => `<div class="card sc-row"><span class="sc-pos">${i + 1}</span><b style="color:${esc(p.color)}">●</b><div class="grow sc-nick">${esc(p.nick)}</div>
+        <button class="btn sm" data-sc="${p.id}" data-v="-10">−10</button><button class="sc-pts" data-set="${p.id}" data-n="${esc(p.nick)}">${p.points}</button><button class="btn sm" data-sc="${p.id}" data-v="10">+10</button>
+        <button class="btn sm" data-scdel="${p.id}" data-n="${esc(p.nick)}" title="Togli dalla classifica" ${p.points ? '' : 'disabled'}>✕</button></div>`).join('') || '<p class="sub">Ancora nessuno.</p>'}
+      ${rows.length ? '<button class="btn sm block no" id="sc-reset" style="margin-top:8px">Azzera tutta la classifica</button>' : ''}`;
+    if (!setView(`${board}<h2>Giocatori (${st.players_all.length})</h2>${st.players_all.map((p) => `<div class="card row"><b style="color:${esc(p.color)}">●</b><div class="grow">${esc(p.nick)} ${p.online ? '' : '<span class="pill">offline</span>'}</div><button class="btn sm no" data-k="${p.id}">Espelli</button></div>`).join('') || '<p class="sub">Ancora nessuno.</p>'}
       <h3>Impostazioni</h3><label class="lbl">Brani in attesa per ospite: ${st.settings.max_songs}</label><input type="range" id="ms" min="1" max="5" value="${st.settings.max_songs}">
       <label class="lbl">Punti bonus a chi carica l'immagine indovinata: ${st.settings.image_bonus_uploader}</label><input type="range" id="ib" min="0" max="100" step="10" value="${st.settings.image_bonus_uploader}">`)) return;
     $('#view').querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { if (confirm('Espellere questo giocatore?')) act({ t: 'kick', id: b.dataset.k }); }));
+    const V = $('#view');
+    V.querySelectorAll('[data-sc]').forEach((b) => (b.onclick = () => act({ t: 'score', op: 'add', pid: b.dataset.sc, v: +b.dataset.v })));
+    V.querySelectorAll('[data-set]').forEach((b) => (b.onclick = () => {
+      const v = prompt(`Punti di ${b.dataset.n}:`, b.textContent);
+      if (v != null && v.trim() !== '' && !Number.isNaN(+v)) act({ t: 'score', op: 'set', pid: b.dataset.set, v: Math.round(+v) }, 'Punteggio aggiornato');
+    }));
+    V.querySelectorAll('[data-scdel]').forEach((b) => (b.onclick = () => { if (confirm(`Togliere ${b.dataset.n} dalla classifica (punti a zero)?`)) act({ t: 'score', op: 'remove', pid: b.dataset.scdel }); }));
+    const rs = $('#sc-reset'); if (rs) rs.onclick = () => { if (confirm('Azzerare tutti i punti della serata (quiz, immagini e giochi)?')) act({ t: 'reset_scores', kind: 'tutto' }, 'Classifica azzerata'); };
     $('#ms').onchange = (e) => act({ t: 'settings', max_songs: +e.target.value });
     $('#ib').onchange = (e) => act({ t: 'settings', image_bonus_uploader: +e.target.value });
   }

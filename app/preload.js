@@ -44,4 +44,11 @@ contextBridge.exposeInMainWorld('ksb', {
   stickCreate: (opts) => ipcRenderer.invoke('stick:create', opts),
   stickImport: (src) => ipcRenderer.invoke('stick:import', src),
   onStickProgress: on('stick:progress'),
+  updateInfo: () => ipcRenderer.invoke('update:info'),
+  updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateApply: (tag) => ipcRenderer.invoke('update:apply', tag),
+  updateFile: () => ipcRenderer.invoke('update:file'),
+  updateRevert: () => ipcRenderer.invoke('update:revert'),
+  onUpdateProgress: on('update:progress'),
+  relaunch: () => ipcRenderer.invoke('app:relaunch'),
 });

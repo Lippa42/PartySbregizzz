@@ -11,7 +11,8 @@ const { Runtime, soloCanto } = require('./bootstrap');
 // sola, e la scheda video integrata fa un quarto della fatica (scatti e rallentamenti del karaoke).
 if (soloCanto && process.platform === 'darwin' && process.env.KSB_FULLRES !== '1') app.commandLine.appendSwitch('force-device-scale-factor', '1');
 
-const APP = 'KaraSbregizz';
+const APP = 'KaraSbregizz';        // nome delle cartelle dei dati: resta questo anche col nuovo nome dell'app
+const TITLE = 'PartySbregizz';
 const isWin = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 
@@ -32,6 +33,8 @@ if (portable) {
 const portData = portable ? path.resolve(exeDir, (portCfg.dati || 'dati').replace(/\\/g, path.sep)) : null;
 const defaultLocal = isWin ? path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), APP)
   : path.join(app.getPath('userData'), 'local');
+// l'app si chiama PartySbregizz, ma impostazioni e dati restano nella cartella di sempre
+if (!portable) app.setPath('userData', path.join(app.getPath('appData'), APP));
 const localData = portable && portCfg.runtime !== 'locale' ? portData : defaultLocal;
 if (portable) {
   app.setPath('userData', path.join(portData, 'app'));
@@ -39,9 +42,13 @@ if (portable) {
 }
 const runtimeDir = process.env.KSB_RUNTIME_DIR || (portable && portCfg.runtime !== 'locale' ? path.join(exeDir, 'runtime') : path.join(defaultLocal, 'runtime'));
 const logDir = path.join(localData, 'logs');
-const engineDir = app.isPackaged
-  ? path.join(process.resourcesPath, 'engine')
+// con un aggiornamento scaricato, il motore e' quello accanto al codice nuovo (vedi launcher.js)
+const engineDir = process.env.KSB_CODE_ROOT ? path.join(process.env.KSB_CODE_ROOT, 'engine')
+  : app.isPackaged ? path.join(process.resourcesPath, 'engine')
   : path.join(__dirname, '..', 'engine');
+const codeVersion = process.env.KSB_CODE_VERSION || require('./package.json').version;
+const { Updater } = require('./updater');
+const updater = new Updater(require('./updver').updatesDir(app, exeDir), process.env.KSB_BUILTIN_VERSION || app.getVersion(), codeVersion);
 fs.mkdirSync(logDir, { recursive: true });
 
 const runtime = new Runtime(runtimeDir, engineDir);
@@ -141,6 +148,9 @@ async function startEngine() {
     if (!sys.some((f) => fs.existsSync(f)) && fs.existsSync(own)) env.LD_LIBRARY_PATH = own + (env.LD_LIBRARY_PATH ? ':' + env.LD_LIBRARY_PATH : '');
     env.PIPEWIRE_LATENCY = env.PIPEWIRE_LATENCY || '128/48000';
   }
+  // Node dentro l'app come motore JavaScript di riserva per yt-dlp (YouTube): l'eseguibile di
+  // Electron con ELECTRON_RUN_AS_NODE si comporta da "node"
+  if (app.isPackaged) { env.KSB_NODE_BIN = process.execPath; env.ELECTRON_RUN_AS_NODE = '1'; }
   log(`--- avvio motore su ${url}`);
   const proc = spawn(runtime.python, ['-m', 'ksb_engine', 'serve', '--port', String(port)],
     { cwd: engineDir, env, windowsHide: true });
@@ -178,7 +188,7 @@ function createWindow() {
     minWidth: 1080,
     minHeight: 680,
     backgroundColor: '#0b0814',
-    title: APP,
+    title: TITLE,
     icon: path.join(__dirname, 'renderer', 'img', 'icon.png'),
     show: false,
     webPreferences: {
@@ -197,7 +207,7 @@ function createWindow() {
   if (process.env.KSB_SHOTS) {
     win.webContents.on('console-message', (e) => console.log('[renderer]', e.message || ''));
     win.webContents.once('did-finish-load', () =>
-      require(process.env.KSB_SHOTS_NATALE ? './build/shots-natale' : process.env.KSB_SHOTS_OSPITI ? './build/shots-ospiti' : process.env.KSB_SHOTS_CONTINUA ? './build/shots-continua' : process.env.KSB_SHOTS_REGIA ? './build/shots-regia' : process.env.KSB_SHOTS_COLLAGE ? './build/shots-collage' : process.env.KSB_SHOTS_JOIN ? './build/shots-joincard' : process.env.KSB_SHOTS_GAMES ? './build/shots-games' : process.env.KSB_SHOTS_SCENE ? './build/shots-scene' : process.env.KSB_SHOTS_CANTO ? './build/shots-canto' : process.env.KSB_SHOTS_WISH ? './build/shots-wish' : process.env.KSB_SHOTS_AUDIO ? './build/shots-audio' : process.env.KSB_SHOTS_PARTY ? './build/shots-party' : process.env.KSB_SHOTS_THEMES ? './build/shots-themes' : './build/shots')(win, process.env.KSB_SHOTS).catch((e) => console.log('SHOTS ERR', e.stack)).finally(() => { quitting = true; stopEngine(); app.exit(0); }));
+      require(path.resolve(process.env.KSB_SHOTS_SCRIPT || path.join(__dirname, 'build', 'shots.js')))(win, process.env.KSB_SHOTS).catch((e) => console.log('SHOTS ERR', e.stack)).finally(() => { quitting = true; stopEngine(); app.exit(0); }));
   }
 }
 
@@ -220,6 +230,7 @@ ipcMain.handle('setup:run', async (_e, opts = {}) => {
 
 ipcMain.handle('engine:start', async () => {
   try {
+    setTimeout(() => { try { updater.confirmBoot(); } catch { /* */ } }, 15000);
     await runtime.maybeUpdateYtdlp((l) => send('setup:progress', { log: l, message: 'Aggiorno yt-dlp' }));
     return { ok: true, engine: await startEngine() };
   } catch (e) {
@@ -244,6 +255,22 @@ ipcMain.handle('engine:update-ytdlp', async () => {
 
 ipcMain.handle('engine:log', () => engineLog.slice(-200));
 
+// ----------------------------------------------------------------------------- aggiornamenti
+ipcMain.handle('update:info', () => updater.info());
+ipcMain.handle('update:check', async () => {
+  try { return { ok: true, ...(await updater.check()) }; } catch (e) { return { ok: false, error: e.message, ...updater.info() }; }
+});
+ipcMain.handle('update:apply', async (_e, tag) => {
+  try { return await updater.apply(tag, (f, msg) => send('update:progress', { f, msg })); } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('update:file', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Aggiornamento di PartySbregizz (.zip)', properties: ['openFile'], filters: [{ name: 'Aggiornamento (.zip)', extensions: ['zip'] }] });
+  if (r.canceled || !r.filePaths.length) return { ok: false };
+  try { return await updater.install(r.filePaths[0], (f, msg) => send('update:progress', { f, msg })); } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('update:revert', () => { updater.revert(); return { ok: true }; });
+ipcMain.handle('app:relaunch', () => { quitting = true; stopEngine(); app.relaunch(); setTimeout(() => app.exit(0), 600); });
+
 ipcMain.handle('dialog:open-audio', async () => {
   const r = await dialog.showOpenDialog(win, {
     title: 'Scegli uno o piu\' brani',
@@ -255,8 +282,8 @@ ipcMain.handle('dialog:open-audio', async () => {
 
 ipcMain.handle('dialog:open-package', async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: 'Importa brani KaraSbregizz', properties: ['openFile', 'multiSelections'],
-    filters: [{ name: 'Brani e raccolte KaraSbregizz (.ksb, .ksbc)', extensions: ['ksb', 'ksbc', 'KSB', 'KSBC'] }],
+    title: `Importa brani ${TITLE}`, properties: ['openFile', 'multiSelections'],
+    filters: [{ name: `Brani e raccolte ${TITLE} (.ksb, .ksbc)`, extensions: ['ksb', 'ksbc', 'KSB', 'KSBC'] }],
   });
   return r.canceled ? [] : r.filePaths;
 });
@@ -284,7 +311,7 @@ function openTv(displayId) {
   if (tvWin && !tvWin.isDestroyed()) { tvWin.setBounds(d.bounds); tvWin.setFullScreen(true); return true; }
   tvWin = new BrowserWindow({
     x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height, frame: false, fullscreen: true,
-    backgroundColor: '#000000', title: 'KaraSbregizz TV', show: false, autoHideMenuBar: true,
+    backgroundColor: '#000000', title: `${TITLE} TV`, show: false, autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false },
   });
   tvWin.loadFile(path.join(__dirname, 'renderer', 'index.html'), { hash: 'tv' });
@@ -302,7 +329,7 @@ ipcMain.handle('shell:open-logs', () => shell.openPath(logDir));
 ipcMain.handle('shell:open-external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle('win:toggle-fullscreen', () => { win.setFullScreen(!win.isFullScreen()); return win.isFullScreen(); });
 ipcMain.handle('win:set-fullscreen', (_e, v) => { win.setFullScreen(!!v); return win.isFullScreen(); });
-ipcMain.handle('app:info', () => ({ version: app.getVersion(), runtimeDir, logDir, engineDir, portable, exeDir, platform: process.platform,
+ipcMain.handle('app:info', () => ({ version: codeVersion, builtin: app.getVersion(), updated: !!process.env.KSB_CODE_ROOT, runtimeDir, logDir, engineDir, portable, exeDir, platform: process.platform,
   micAccess: isMac ? systemPreferences.getMediaAccessStatus('microphone') : 'granted' }));
 
 // ----------------------------------------------------------------------------- versione portatile
@@ -323,7 +350,7 @@ ipcMain.handle('portable:create', async (_e, opts) => {
   const prog = (step, frac, message) => send('portable:progress', { step, frac, message });
   try {
     if (!app.isPackaged) throw new Error('Disponibile solo dall\'app installata (non in sviluppo)');
-    const target = path.join(dest, edition === 'leggera' ? 'KaraSbregizz Leggera' : 'KaraSbregizz');
+    const target = path.join(dest, edition === 'leggera' ? `${TITLE} Leggera` : TITLE);
     if (fs.existsSync(target) && fs.readdirSync(target).length) throw new Error(`La cartella esiste gia': ${target}`);
     fs.mkdirSync(target, { recursive: true });
 
@@ -334,7 +361,7 @@ ipcMain.handle('portable:create', async (_e, opts) => {
       await fs.promises.cp(path.join(exeDir, e), path.join(target, e), { recursive: true });
     }
     fs.writeFileSync(path.join(target, 'portatile.txt'),
-      `KaraSbregizz versione portatile (${edition}).\r\nComponenti, modelli e libreria sono in questa cartella.\r\n`);
+      `${TITLE} versione portatile (${edition}).\r\nComponenti, modelli e libreria sono in questa cartella.\r\n`);
     prog('app', 1);
 
     // 2) componenti Python

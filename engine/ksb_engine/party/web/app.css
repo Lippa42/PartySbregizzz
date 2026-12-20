@@ -225,3 +225,22 @@ body.lav { overflow: hidden; }
 .tb-mini i{font-style:normal;text-align:center;font-size:12px;padding:5px 0;border-radius:4px;background:#ffffff12;color:#fff8}
 .tb-mini i.hit{background:#e63946;color:#fff;font-weight:700}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+
+/* scaletta della musica (regia) */
+#gmlist{display:flex;flex-direction:column;gap:6px}
+.gmq{background:var(--card,#ffffff10);border-radius:12px;padding:8px 8px 8px 10px}
+.gmq.on{outline:2px solid var(--accent,#ff4fd8)}
+.gmq.past{opacity:.55}
+.gmq.bad{background:#ff52521a}
+.gmt{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:15px}
+.gmt small{color:var(--muted)}
+.gmn{flex:none;min-width:24px;text-align:right;color:var(--muted);font-weight:700}
+.gme{display:block;color:#ff8a80 !important;margin-top:2px}
+.gmb{display:flex;gap:6px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+.gmb .btn{min-width:40px}
+
+/* classifica (regia) */
+.sc-row{display:flex;align-items:center;gap:6px;padding:8px 10px}
+.sc-pos{min-width:20px;color:var(--muted);font-weight:700;text-align:right}
+.sc-nick{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-pts{min-width:58px;height:34px;border-radius:9px;border:1px solid #ffffff30;background:#ffffff12;color:inherit;font:700 16px system-ui}

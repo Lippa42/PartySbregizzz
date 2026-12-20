@@ -108,7 +108,8 @@ class Party:
         self.conns: set[Conn] = set()
         self.dirty = True
         self.settings = {"max_songs": 2, "quiz_timer": 20, "quiz_count": 10, "image_bonus_uploader": 20,
-                         "room_name": "KaraSbregizz", "guest_yt": True, "guest_sounds": False, "guest_music": True,
+                         "room_name": "PartySbregizz", "guest_yt": True, "guest_sounds": False, "guest_music": True,
+                         "game_score": True, "score_vol": 0.45,
                          # cosa passa senza la regia (si ricorda da una festa all'altra)
                          "auto": {"players": False, "songs": False, "media": False, "quiz": False}}
         self.settings_file = Path(data_dir) / "party" / "impostazioni.json"
@@ -121,6 +122,8 @@ class Party:
                     self.settings[k] = v
         except (OSError, ValueError):
             pass
+        if self.settings.get("room_name") == "KaraSbregizz":     # nome vecchio dell'app
+            self.settings["room_name"] = "PartySbregizz"
         self.mreqs: list[dict] = []          # musica proposta dagli ospiti
         self._snd_at: dict[str, float] = {}  # ultimo suono di ogni ospite
         self.setlist_file = Path(data_dir) / "scaletta.json"
@@ -147,7 +150,7 @@ class Party:
         self.mode = "karaoke"
         self.quiz: dict | None = None
         self.image: dict | None = None
-        self.scores = {"quiz": {}, "image": {}, "giochi": {}}
+        self.scores = {"quiz": {}, "image": {}, "giochi": {}, "regia": {}}     # "regia": punti dati o tolti a mano
         self.now: dict = {}
         shutil.rmtree(self.img_dir, ignore_errors=True)
         self.img_dir.mkdir(parents=True, exist_ok=True)
@@ -269,6 +272,9 @@ class Party:
             for pid, pts in getattr(g, "scores", {}).items():
                 self.scores["giochi"][pid] = self.scores["giochi"].get(pid, 0) + int(pts)
 
+    def _evening_total(self, pid: str) -> int:
+        return sum(int(sc.get(pid, 0)) for sc in list(self.scores.values()) + [getattr(self.game, "scores", {}) if self.game else {}])
+
     def evening_board(self, n: int = 10) -> list[dict]:
         """Classifica della serata: quiz + indovina l'immagine + giochi (anche quello in corso)."""
         tot: dict[str, int] = {}
@@ -382,7 +388,7 @@ class Party:
         """musica di sottofondo dei giochi (regia e PC)"""
         gm = self.gmusic
         a = m.get("a")
-        if a in ("on", "skip", "shuffle", "vol", "voice", "clear", "remove", "play", "ended", "clear_guests"):
+        if a in ("on", "skip", "shuffle", "vol", "voice", "clear", "remove", "play", "ended", "clear_guests", "move", "next", "retry"):
             gm.control(a, m)
             return {"t": "ok"} if a != "ended" else None
         if a == "lib":
@@ -407,9 +413,17 @@ class Party:
             if not q or not self.video_searcher:
                 return {"t": "gmusic_search", "results": []}
             fn = self.video_searcher
-            return {"_bg": lambda: {"t": "gmusic_search", "results": [
-                {"id": r.get("id"), "title": r.get("title"), "channel": r.get("channel"), "duration": r.get("duration"), "thumb": r.get("thumb")}
-                for r in (fn(q) or [])][:12]}}
+
+            def search():
+                from .gmusic import yt_error
+                try:
+                    res = fn(q) or []
+                except Exception as ex:  # noqa: BLE001
+                    raise ValueError(f"Ricerca su YouTube non riuscita: {yt_error(ex)}") from ex
+                return {"t": "gmusic_search", "results": [
+                    {"id": r.get("id"), "title": r.get("title"), "channel": r.get("channel"), "duration": r.get("duration"), "thumb": r.get("thumb") or r.get("thumbnail")}
+                    for r in res][:12]}
+            return {"_bg": search}
         if a == "yt":
             n = gm.add_youtube([{"id": m.get("id"), "title": m.get("title")}])
             return {"t": "toast", "msg": "Aggiunto: si scarica" if n else "Coda piena"}
@@ -537,7 +551,7 @@ class Party:
                 "photo_subs": self.media.pending(),
                 "collections": self._collections(),
                 "themes": self.host_themes,
-                "gmusic": self.gmusic.staff_view(),
+                "gmusic": self.gmusic.staff_view(), "classifica": self.evening_board(200),
             }
             v["scene"] = dict(self.scene)
             if self.tutorial:
@@ -932,14 +946,36 @@ class Party:
                 self.dirty = True
                 return None
             elif t == "settings":
-                for k in ("max_songs", "quiz_timer", "quiz_count", "image_bonus_uploader", "room_name", "guest_yt", "guest_sounds", "guest_music"):
+                for k in ("max_songs", "quiz_timer", "quiz_count", "image_bonus_uploader", "room_name", "guest_yt", "guest_sounds", "guest_music", "game_score"):
                     if k in m:
-                        self.settings[k] = m[k] if k == "room_name" else bool(m[k]) if k in ("guest_yt", "guest_sounds", "guest_music") else max(0, int(m[k]))
+                        self.settings[k] = m[k] if k == "room_name" else bool(m[k]) if k in ("guest_yt", "guest_sounds", "guest_music", "game_score") else max(0, int(m[k]))
+                if "score_vol" in m:
+                    self.settings["score_vol"] = max(0.0, min(1.0, float(m["score_vol"])))
                 if isinstance(m.get("auto"), dict):
                     for a, v in m["auto"].items():
                         if a in self.settings["auto"]:
                             self.settings["auto"][a] = bool(v)
                 self._save_settings()
+                self.dirty = True
+                return {"t": "ok"}
+            elif t == "score":
+                # la regia corregge la classifica della serata: +/- punti, punteggio scritto a mano, togli
+                pid = str(m.get("pid") or "")
+                if pid not in self.players:
+                    return {"t": "error", "msg": "Persona non trovata"}
+                op = m.get("op")
+                tot = self._evening_total(pid)
+                if op == "add":
+                    d = max(-100000, min(100000, int(m.get("v") or 0)))
+                    self.scores["regia"][pid] = self.scores["regia"].get(pid, 0) + d
+                elif op == "set":
+                    v = max(-100000, min(1000000, int(m.get("v") or 0)))
+                    self.scores["regia"][pid] = self.scores["regia"].get(pid, 0) + (v - tot)
+                elif op == "remove":
+                    for sc in list(self.scores.values()) + ([self.game.scores] if self.game and hasattr(self.game, "scores") else []):
+                        sc.pop(pid, None)
+                else:
+                    return {"t": "error", "msg": "operazione sconosciuta"}
                 self.dirty = True
                 return {"t": "ok"}
             elif t == "reset_scores":

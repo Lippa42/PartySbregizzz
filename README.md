@@ -1,19 +1,20 @@
-# KaraSbregizz
+# PartySbregizz
 
 Karaoke automatico per feste in casa (uso personale): separa voce e base, sincronizza il testo parola per parola, sfondi a ritmo, modalità festa con telefoni degli ospiti, regia dal telefono, TV e giochi.
 
-Versione attuale: **1.0.0-rc4**
+Versione attuale: **1.0.0-rc5**
 
 ## Struttura
 
 ```
-app/                interfaccia Electron (main.js, preload.js, renderer/)
+app/                interfaccia Electron (launcher.js -> main.js, updater.js, preload.js, renderer/)
   renderer/         schermo, regia desktop, player, giochi sullo schermo, cornici (frames.js)
 engine/             motore Python (FastAPI)
   ksb_engine/       separazione, testi, allineamento, ritmo, libreria, audio/DSP, server
     party/          festa: core, giochi (games.py), quiz, musica, media, web app dei telefoni
   tests/            test senza GPU né rete
-build/              file per i pacchetti (icone, AppRun, .desktop, ziptool, LEGGIMI)
+build/              repack.py, icone, AppRun, .desktop, ziptool, LEGGIMI
+app/build/          prova a schermo con telefoni simulati (shots.js)
 ```
 
 ## Avvio in sviluppo
@@ -28,13 +29,34 @@ python -m pytest -q tests
 cd app && npm install && npm start
 ```
 
+## Aggiornamenti senza reinstallare
+
+Dalla 1.0.0-rc5 l'app si aggiorna da sola: legge `versione.json` (in questa repo, ramo `main`),
+scarica lo zip del tag indicato e lo mette nella cartella dei dati (`…/KaraSbregizz/aggiornamenti`);
+al riavvio `app/launcher.js` fa partire il codice nuovo. Se non parte due volte di fila torna da solo
+alla versione installata. Electron e i componenti Python restano quelli installati.
+
+Per pubblicare un aggiornamento:
+1. alza la versione in `app/package.json`, `engine/ksb_engine/__init__.py` e nell'etichetta di `app/renderer/index.html`;
+2. crea il tag `vX.Y.Z-rcN` e fai push di tag e ramo;
+3. aggiorna `versione.json` (`version`, `tag`, `note`; `min_shell` solo se serve reinstallare l'app).
+
+La repo deve restare pubblica: l'app la legge senza password.
+
 ## Pacchetti
 
 Pacchetti: AppImage per Linux, zip per Mac Intel (x64), zip per Windows 64 bit.
 
-Gli script `build/pack-*.js` vanno riscritti: sono andati persi e la RC4 è stata ottenuta aggiornando l'`app.asar` dei pacchetti RC3.
-- **Mac:** l'hash `ElectronAsarIntegrity` in `Info.plist` va aggiornato e l'app va firmata di nuovo con `rcodesign` (firma ad-hoc).
-- **Windows:** l'hash dell'asar è anche nelle risorse di `KaraSbregizz.exe`.
+Gli script completi `build/pack-*.js` sono andati persi. Per ora `build/repack.py` rifà i pacchetti partendo da pacchetti già fatti (stessa versione di Electron) e ci mette dentro `app/` ed `engine/` di questa cartella:
+
+```bash
+python3 build/repack.py --base CARTELLA_CON_I_PACCHETTI --out dist \
+  --rcodesign PERCORSO/rcodesign --appimagetool PERCORSO/appimagetool --runtime PERCORSO/runtime-x86_64
+```
+
+Lo script fa anche queste cose:
+- **Mac:** aggiorna l'hash `ElectronAsarIntegrity` in `Info.plist` e firma di nuovo l'app con `rcodesign` (firma ad-hoc).
+- **Windows:** aggiorna l'hash dell'asar anche dentro l'eseguibile.
 
 Binari esterni che non sono nella repo e vanno aggiunti al momento del pacchetto:
 - `linux-lib/` (libportaudio, libjack, libdb) per l'AppImage

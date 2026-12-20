@@ -5,7 +5,7 @@
 //
 //   <chiavetta>/KaraSbregizz/
 //       Windows/            programma pronto (parte dalla chiavetta, usa ../dati)
-//       Mac/                KaraSbregizz-Mac.zip (si apre sul Mac e si trascina in Applicazioni)
+//       Mac/                PartySbregizz-Mac.zip (si apre sul Mac e si trascina in Applicazioni)
 //       dati/               libreria, festa_media, party, cartelle_collage, impostazioni
 //       ksb-chiavetta.json  cosa c'e' e di che versione
 //
@@ -137,7 +137,7 @@ async function setWinIcon(resDir, exePath, version) {
   const vi = R.Resource.VersionInfo.fromEntries(res.entries)[0];
   if (vi) {
     const [ma, mi, pa] = version.split(/[.-]/).map((x) => parseInt(x, 10) || 0);
-    vi.setStringValues({ lang: 1033, codepage: 1200 }, { ProductName: 'KaraSbregizz', FileDescription: 'KaraSbregizz - karaoke automatico', CompanyName: 'Marco', OriginalFilename: 'KaraSbregizz.exe', InternalName: 'KaraSbregizz' });
+    vi.setStringValues({ lang: 1033, codepage: 1200 }, { ProductName: 'PartySbregizz', FileDescription: 'PartySbregizz - karaoke e giochi per feste', CompanyName: 'Marco', OriginalFilename: 'PartySbregizz.exe', InternalName: 'PartySbregizz' });
     vi.setFileVersion(ma, mi, pa, 0, 1033); vi.setProductVersion(ma, mi, pa, 0, 1033);
     vi.outputToResourceEntries(res.entries);
   }
@@ -151,15 +151,15 @@ async function buildWindows({ resDir, work, version, fetchFn, prog }) {
   const dir = path.join(work, 'win');
   prog(0.6, 'Preparo la versione Windows');
   await unzip(resDir, zip, dir);
-  await fsp.rename(path.join(dir, 'electron.exe'), path.join(dir, 'KaraSbregizz.exe'));
+  await fsp.rename(path.join(dir, 'electron.exe'), path.join(dir, 'PartySbregizz.exe'));
   await copyProgram(resDir, path.join(dir, 'resources'));
   const loc = path.join(dir, 'locales');
   for (const f of await fsp.readdir(loc).catch(() => [])) if (!/^(it|en-US)\.pak$/.test(f)) await fsp.rm(path.join(loc, f));
-  try { await setWinIcon(resDir, path.join(dir, 'KaraSbregizz.exe'), version); } catch (e) { console.warn('icona Windows', e.message); }
+  try { await setWinIcon(resDir, path.join(dir, 'PartySbregizz.exe'), version); } catch (e) { console.warn('icona Windows', e.message); }
   fs.writeFileSync(path.join(dir, 'portatile.txt'), 'dati=..\\dati\r\nruntime=locale\r\n');
   fs.writeFileSync(path.join(dir, 'LEGGIMI.txt'),
-    `KaraSbregizz ${version} per Windows (dalla chiavetta)\r\n\r\n` +
-    '1. Avvia KaraSbregizz.exe (anche direttamente dalla chiavetta).\r\n' +
+    `PartySbregizz ${version} per Windows (dalla chiavetta)\r\n\r\n` +
+    '1. Avvia PartySbregizz.exe (anche direttamente dalla chiavetta).\r\n' +
     '2. Al primo avvio su un PC premi "Installa": scarica i componenti sul PC (una volta sola).\r\n' +
     '   Con una scheda NVIDIA si possono preparare anche brani nuovi.\r\n' +
     '3. Libreria, archivio della festa e collage sono nella cartella "dati" della chiavetta.\r\n' +
@@ -175,22 +175,22 @@ function plistSet(xml, key, valueXml) {
   return `${xml.slice(0, end)}\t<key>${key}</key>\n\t${valueXml}\n${xml.slice(end)}`;
 }
 
-/** Mac Intel (edizione per cantare): KaraSbregizz.app, firmata "ad-hoc", in uno zip */
+/** Mac Intel (edizione per cantare): PartySbregizz.app, firmata "ad-hoc", in uno zip */
 async function buildMac({ resDir, work, version, fetchFn, prog }) {
   const zip = await electronZipSafe('darwin', MAC_ELECTRON, path.join(work, '..', 'basi'), fetchFn, (f) => prog(f * 0.6, 'Scarico la base per Mac'));
   const dir = path.join(work, 'mac');
   prog(0.6, 'Preparo la versione Mac');
   await unzip(resDir, zip, dir);
-  const appPath = path.join(dir, 'KaraSbregizz.app');
+  const appPath = path.join(dir, 'PartySbregizz.app');
   await fsp.rename(path.join(dir, 'Electron.app'), appPath);
   const C = path.join(appPath, 'Contents');
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   let pl = fs.readFileSync(path.join(C, 'Info.plist'), 'utf8');
   const str = (v) => `<string>${esc(v)}</string>`;
-  for (const [k, v] of [['CFBundleName', 'KaraSbregizz'], ['CFBundleDisplayName', 'KaraSbregizz'], ['CFBundleIdentifier', 'it.marco.karasbregizz'],
+  for (const [k, v] of [['CFBundleName', 'PartySbregizz'], ['CFBundleDisplayName', 'PartySbregizz'], ['CFBundleIdentifier', 'it.marco.karasbregizz'],
     ['CFBundleShortVersionString', version.split('-')[0]], ['CFBundleVersion', version], ['LSMinimumSystemVersion', '12.0'],
     ['LSApplicationCategoryType', 'public.app-category.music'],
-    ['NSMicrophoneUsageDescription', 'KaraSbregizz usa il microfono per farti sentire mentre canti, con gli effetti voce.'],
+    ['NSMicrophoneUsageDescription', 'PartySbregizz usa il microfono per farti sentire mentre canti, con gli effetti voce.'],
     ['NSLocalNetworkUsageDescription', 'Serve per la festa: gli amici si collegano col telefono dalla stessa rete Wi-Fi.']]) pl = plistSet(pl, k, str(v));
   fs.writeFileSync(path.join(C, 'Info.plist'), pl);
   await fsp.copyFile(path.join(resDir, 'tools', 'icon.icns'), path.join(C, 'Resources', 'electron.icns'));
@@ -204,16 +204,16 @@ async function buildMac({ resDir, work, version, fetchFn, prog }) {
     await run(rc, ['sign', appPath]);
   }
   fs.writeFileSync(path.join(dir, 'LEGGIMI.txt'),
-    `KaraSbregizz ${version} per Mac Intel (edizione per cantare)\n\n` +
-    '1. Fai doppio clic su KaraSbregizz-Mac.zip: compare KaraSbregizz.app.\n' +
+    `PartySbregizz ${version} per Mac Intel (edizione per cantare)\n\n` +
+    '1. Fai doppio clic su PartySbregizz-Mac.zip: compare PartySbregizz.app.\n' +
     '2. Trascinala in Applicazioni (sostituisci quella vecchia: i brani restano).\n' +
     '3. La prima volta: tasto destro -> Apri -> Apri. Se dice "danneggiata", nel Terminale:\n' +
-    '      xattr -cr /Applications/KaraSbregizz.app\n' +
+    '      xattr -cr /Applications/PartySbregizz.app\n' +
     '4. Per avere i brani nuovi: Impostazioni -> Chiavetta -> "Copia dalla chiavetta"\n' +
-    '   e scegli la cartella KaraSbregizz della chiavetta. Copia solo quello che manca.\n');
+    '   e scegli la cartella PartySbregizz (o KaraSbregizz) della chiavetta. Copia solo quello che manca.\n');
   prog(0.9, 'Comprimo la versione Mac');
-  const out = path.join(work, 'KaraSbregizz-Mac.zip');
-  await zipDir(resDir, dir, ['KaraSbregizz.app'], out);
+  const out = path.join(work, 'PartySbregizz-Mac.zip');
+  await zipDir(resDir, dir, ['PartySbregizz.app'], out);
   return { zip: out, readme: path.join(dir, 'LEGGIMI.txt') };
 }
 
@@ -335,7 +335,9 @@ async function importData({ src, dataDir, libDir, prog }) {
 
 // ------------------------------------------------------------------ tutto insieme
 async function createOrUpdate({ dest, targets, colls, models, resDir, dataDir, libDir, workDir, version, fetchFn, prog }) {
-  const root = path.basename(dest) === 'KaraSbregizz' ? dest : path.join(dest, 'KaraSbregizz');
+  // le chiavette fatte prima del cambio di nome hanno la cartella "KaraSbregizz": si continua a usare quella
+  const root = ['PartySbregizz', 'KaraSbregizz'].includes(path.basename(dest)) ? dest
+    : fs.existsSync(path.join(dest, 'KaraSbregizz', MARKER)) ? path.join(dest, 'KaraSbregizz') : path.join(dest, 'PartySbregizz');
   await fsp.mkdir(root, { recursive: true });
   const mark = readJson(path.join(root, MARKER), { programs: {} });
   const P = (a, b) => (f, m) => prog(a + (b - a) * (f || 0), m);
@@ -354,7 +356,7 @@ async function createOrUpdate({ dest, targets, colls, models, resDir, dataDir, l
     } else {
       const m = await buildMac({ resDir, work, version, fetchFn, prog: p });
       p(0.97, 'Copio la versione Mac sulla chiavetta');
-      await syncFile(m.zip, path.join(root, 'Mac', 'KaraSbregizz-Mac.zip'));
+      await syncFile(m.zip, path.join(root, 'Mac', 'PartySbregizz-Mac.zip'));
       await syncFile(m.readme, path.join(root, 'Mac', 'LEGGIMI.txt'));
     }
     mark.programs[t] = version;
@@ -363,8 +365,8 @@ async function createOrUpdate({ dest, targets, colls, models, resDir, dataDir, l
   }
   const ds = await exportData({ dataDir, libDir, dst: path.join(root, 'dati'), colls, models, prog: P(0.45, 0.98) });
   fs.writeFileSync(path.join(root, 'LEGGIMI.txt'),
-    'KaraSbregizz sulla chiavetta\r\n\r\n' +
-    'Windows: apri la cartella Windows e avvia KaraSbregizz.exe.\r\n' +
+    'PartySbregizz sulla chiavetta\r\n\r\n' +
+    'Windows: apri la cartella Windows e avvia PartySbregizz.exe.\r\n' +
     'Mac: apri la cartella Mac e leggi LEGGIMI.txt.\r\n' +
     'I brani e l\'archivio della festa sono in "dati". Per aggiornare la chiavetta: sul PC Linux,\r\n' +
     'Impostazioni -> Chiavetta -> Aggiorna (copia solo le cose nuove).\r\n');
@@ -377,7 +379,7 @@ async function createOrUpdate({ dest, targets, colls, models, resDir, dataDir, l
 }
 
 function readStick(dir) {
-  for (const d of [dir, path.join(dir, 'KaraSbregizz')]) {
+  for (const d of [dir, path.join(dir, 'PartySbregizz'), path.join(dir, 'KaraSbregizz')]) {
     const m = readJson(path.join(d, MARKER), null);
     if (m) return { root: d, ...m };
   }

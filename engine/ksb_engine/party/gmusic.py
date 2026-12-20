@@ -26,6 +26,23 @@ QUEUE_MAX = 300
 YT_MAX_SECONDS = 15 * 60
 
 
+def yt_error(ex: Exception) -> str:
+    """motivo leggibile di un download non riuscito"""
+    t = str(ex)
+    low = t.lower()
+    if "sign in" in low or "confirm you" in low or "bot" in low:
+        return "YouTube chiede una verifica: aggiorna il supporto YouTube sul PC (Impostazioni → Manutenzione)"
+    if "troppo lungo" in low:
+        return "brano troppo lungo (più di 15 minuti)"
+    if "private" in low or "unavailable" in low or "not available" in low:
+        return "video non disponibile"
+    if "network" in low or "resolve" in low or "timed out" in low or "connection" in low:
+        return "niente internet"
+    if "js" in low and ("runtime" in low or "challenge" in low):
+        return "manca il componente JavaScript per YouTube (deno): reinstalla i componenti"
+    return re.sub(r"^ERROR:\s*(\[[^]]*\]\s*)?", "", t)[:120] or "errore sconosciuto"
+
+
 class GameMusic:
     def __init__(self, data_dir: Path):
         self.dir = Path(data_dir) / "festa_media" / "musica"
@@ -82,9 +99,10 @@ class GameMusic:
     def staff_view(self) -> dict:
         with self.lock:
             cur = self.current()
-            q = [{"tid": t["tid"], "title": t["title"], "state": t["state"], "src": t.get("src", ""), "nick": t.get("nick", "")} for t in self.queue]
+            q = [{"tid": t["tid"], "title": t["title"], "state": t["state"], "src": t.get("src", ""), "nick": t.get("nick", ""),
+                  **({"err": t.get("err", "")} if t["state"] == "err" else {})} for t in self.queue]
             return {"on": self.on, "vol": self.vol, "voice": self.voice, "folder": self.folder, "idx": self.queue.index(cur) if cur else -1,
-                    "queue": q[:120], "total": len(q), "note": self.note, "downloading": len(self.pending_yt)}
+                    "queue": q[:200], "total": len(q), "note": self.note, "downloading": len(self.pending_yt)}
 
     # ------------------------------------------------------------------ comandi della regia
     def _add(self, items: list[dict], front=False):
@@ -228,6 +246,36 @@ class GameMusic:
                     self.seq += 1
                 elif cur:
                     self.idx = self.queue.index(cur)
+            elif a == "move":
+                # riordino della scaletta: "to" = nuova posizione, oppure "dir" = -1 / +1
+                tid = m.get("tid")
+                i = next((k for k, t in enumerate(self.queue) if t["tid"] == tid), None)
+                if i is not None:
+                    cur = self.current()
+                    to = int(m["to"]) if m.get("to") is not None else i + int(m.get("dir") or 0)
+                    to = max(0, min(len(self.queue) - 1, to))
+                    t = self.queue.pop(i)
+                    self.queue.insert(to, t)
+                    if cur:
+                        self.idx = self.queue.index(cur)
+            elif a == "next":
+                # "suona dopo": subito dopo il brano in corso
+                tid = m.get("tid")
+                i = next((k for k, t in enumerate(self.queue) if t["tid"] == tid), None)
+                cur = self.current()
+                if i is not None and self.queue[i] is not cur:
+                    t = self.queue.pop(i)
+                    pos = (self.queue.index(cur) + 1) if cur else 0
+                    self.queue.insert(pos, t)
+                    if cur:
+                        self.idx = self.queue.index(cur)
+            elif a == "retry":
+                for t in self.queue:
+                    if t["state"] == "err" and t.get("yt") and (not m.get("tid") or t["tid"] == m.get("tid")):
+                        t["state"] = "wait"
+                        t.pop("err", None)
+                        self.pending_yt.append(t)
+                self._kick()
             elif a == "play":
                 tid = m.get("tid")
                 for i, t in enumerate(self.queue):
@@ -262,9 +310,9 @@ class GameMusic:
             with self.lock:
                 if ok:
                     t["state"] = "ready"
+                    t.pop("err", None)
                 else:
                     t["state"] = "err"
-                    self.queue = [x for x in self.queue if x is not t]
             self._changed()
             time.sleep(0.2)
 
@@ -291,8 +339,9 @@ class GameMusic:
                 t["title"] = str((info or {}).get("title") or vid)[:90]
             return True
         except ImportError:
-            self.note = "Su questo computer non si può scaricare da YouTube"
+            t["err"] = self.note = "Su questo computer non si può scaricare da YouTube"
         except Exception as ex:  # noqa: BLE001
             log.warning("musica YouTube %s: %s", vid, ex)
-            self.note = "Qualche brano non è stato scaricato (serve internet)"
+            t["err"] = yt_error(ex)
+            self.note = f"Non scaricato: {t['err']}"
         return False

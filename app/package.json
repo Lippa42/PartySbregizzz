@@ -1,9 +1,9 @@
 {
-  "name": "karasbregizz",
-  "productName": "KaraSbregizz",
-  "version": "1.0.0-rc4",
+  "name": "partysbregizz",
+  "productName": "PartySbregizz",
+  "version": "1.0.0-rc5",
   "description": "Karaoke automatico: voce separata, testo parola per parola, sfondi a ritmo",
-  "main": "main.js",
+  "main": "launcher.js",
   "author": "Marco",
   "license": "UNLICENSED",
   "private": true,

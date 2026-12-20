@@ -206,6 +206,12 @@ class Game:
                 self.advance()
         elif a == "end":
             self.finish()
+        elif a == "clip_started":
+            # il PC dice quando il pezzo di canzone si SENTE davvero (scaricato, decodificato, partito)
+            try:
+                self.clip_started(int(m.get("seq")))
+            except (TypeError, ValueError):
+                pass
         elif a == "skip" and self.phase not in ("lobby", "board", "end"):
             self.deadline = 0
             self.reveal()
@@ -215,6 +221,9 @@ class Game:
 
     def extra_control(self, a, m):
         return None
+
+    def clip_started(self, seq: int):
+        pass
 
     def reveal(self):
         self.phase = "reveal"
@@ -685,26 +694,50 @@ class Testo(_SongGame):
         self.clip = None
         return None
 
-    def next_round(self):
-        order = self.pool[(self.round - 1) % len(self.pool):] + self.pool[:(self.round - 1) % len(self.pool)]
+    def pick(self, rnd: int):
+        """brano e riga del round "rnd" (scelti in anticipo: il pezzo si prepara mentre si gioca)"""
+        cache = self.__dict__.setdefault("_picks", {})
+        if rnd in cache:
+            return cache[rnd]
+        n = len(self.pool)
+        order = self.pool[(rnd - 1) % n:] + self.pool[:(rnd - 1) % n]
+        res = None
         for s in order:
             lines = self.lyrics(s["id"])
             cand = [i for i in range(2, len(lines)) if 4 <= len(lines[i]["words"]) <= 12]
             if cand:
+                i = random.choice(cand)
+                lead = lines[i - 2]["start"] - 0.4
+                res = (s, lines, i, lead, lines[i]["start"] - lead + 0.1)
                 break
-        else:
+        cache[rnd] = res
+        return res
+
+    def next_round(self):
+        got = self.pick(self.round)
+        if not got:
             self.finish()
             return
-        i = random.choice(cand)
+        s, lines, i, lead, dur = got
         self.cur, self.lines, self.i = s, lines, i
         words = lines[i]["words"]
         k = len(words) if self.o.get("parole") == "riga" else min(4, max(2, len(words) // 2))
         self.shown, self.hidden = words[:len(words) - k], words[len(words) - k:]
-        lead = lines[i - 2]["start"] - 0.4
-        self.play(s["id"], lead, lines[i]["start"] - lead + 0.1, self.o.get("voce", "si") == "si" and s["voc"])
+        self.play(s["id"], lead, dur, self.o.get("voce", "si") == "si" and s["voc"])
+        self.lead = lead
         self.answers: dict[str, str] = {}
         self.phase = "listen"
-        self.timer(self.clip["dur"] + 0.3)
+        self.heard = False
+        # finche' il PC non dice che il pezzo e' partito, si aspetta (al massimo 8 secondi in piu')
+        self.timer(self.clip["dur"] + 8)
+        nxt = self.pick(self.round + 1) if self.round < self.rounds else None
+        self.next_clip = ({"song": nxt[0]["id"], "start": round(max(0.0, nxt[3]), 2), "dur": round(nxt[4], 2),
+                           "voice": self.o.get("voce", "si") == "si" and nxt[0]["voc"], "seq": -1} if nxt else None)
+
+    def clip_started(self, seq):
+        if self.phase == "listen" and self.clip and seq == self.clip["seq"] and not self.heard:
+            self.heard = True
+            self.timer(self.clip["dur"] + 0.3)
 
     def act(self, c, pid, m):
         if self.phase not in ("listen", "write"):
@@ -753,6 +786,11 @@ class Testo(_SongGame):
         v = self.base_view(c, staff)
         if self.phase in ("listen", "write", "reveal"):
             ctx = [self.lines[self.i - 2]["text"], self.lines[self.i - 1]["text"]]
+            # tempi delle righe dall'inizio del pezzo: lo schermo le accende quando si sentono
+            v["ctx_t"] = [round(self.lines[self.i - 2]["start"] - self.lead, 2), round(self.lines[self.i - 1]["start"] - self.lead, 2),
+                          round(self.lines[self.i]["start"] - self.lead, 2)]
+            if c.role == "host" and getattr(self, "next_clip", None) and self.phase != "listen":
+                v["next_clip"] = self.next_clip
             v.update({"song": {"title": clean_title(self.cur["title"]), "artist": self.cur["artist"]}, "context": ctx,
                       "shown": " ".join(self.shown), "blanks": [len(w) for w in self.hidden],
                       "answered": len(self.answers), "players": len(self.pids())})
@@ -987,7 +1025,20 @@ class Impostore(Game):
         cat, word, alt = self.deck[(self.round - 1) % len(self.deck)]
         players = self.pids()
         n = max(1, min(int(self.o.get("impostori") or 1), (len(players) - 1) // 2))
-        self.imps = random.sample(players, n)
+        # impostore nuovo a ogni partita: mai lo stesso di quella prima, e prima chi non l'ha ancora fatto
+        prev = set(getattr(self, "imps", []) or [])
+        done = getattr(self, "imp_count", {})
+        cand = [p for p in players if p not in prev] or list(players)
+        random.shuffle(cand)
+        cand.sort(key=lambda p: done.get(p, 0))
+        low = done.get(cand[0], 0) if cand else 0
+        first = [p for p in cand if done.get(p, 0) == low]
+        rest = [p for p in cand if done.get(p, 0) != low]
+        pick = (random.sample(first, min(n, len(first))) + rest)[:n]
+        if len(pick) < n:
+            pick += random.sample([p for p in players if p not in pick], n - len(pick))
+        self.imps = pick
+        self.imp_count = {**done, **{p: done.get(p, 0) + 1 for p in pick}}
         self.word, self.alt, self.cat = word, alt, cat
         self.inf = self.o.get("variante") == "infiltrato"
         self.cards = {}
@@ -1304,14 +1355,46 @@ class Sondaggio(Game):
     def top(self):
         return [g for g in self.clusters if len(g["pids"]) >= 2][:8]
 
-    def advance(self):
+    def show_next(self) -> bool:
+        """svela la prossima risposta (dalla meno data alla piu' data); False se erano gia' tutte fuori"""
         if self.phase == "reveal" and self.shown < len(self.top()):
             self.shown += 1
             self.sound("ding" if self.shown == len(self.top()) else "boing")
+            return True
+        return False
+
+    def advance(self):
+        if self.show_next():
             return
         if self.phase == "reveal":
             self.score()
         super().advance()
+
+    def next_or_board(self):
+        # in automatico (o con «Avanti») prima si svelano tutte le risposte, poi si va avanti
+        if self.show_next():
+            return
+        self.score()
+        super().next_or_board()
+
+    SLOT_SECS = 2.5          # in automatico: una risposta ogni 2,5 secondi
+
+    def auto_tick(self, now):
+        if self.auto and not self.paused and self.phase == "reveal":
+            key = (self.phase, self.round, self.shown)
+            if key != self._auto_key:
+                self._auto_key, self._auto_since = key, now
+            el = now - self._auto_since
+            top = len(self.top())
+            if self.shown < top and el >= (3.5 if self.shown == 0 else self.SLOT_SECS):
+                self.show_next()
+                self.dirty()
+            elif self.shown >= top and el >= self.REVEAL_SECS + (3 if (self.clusters and top == 0) else 0):
+                self.score()
+                Game.next_or_board(self)
+                self.dirty()
+            return
+        super().auto_tick(now)
 
     def extra_control(self, a, m):
         if a == "merge" and self.phase == "reveal" and not self.scored:

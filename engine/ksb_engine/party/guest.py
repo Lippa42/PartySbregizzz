@@ -364,6 +364,8 @@ class PartyService:
 
     def start(self):
         import uvicorn
+        # yt-dlp si carica in anticipo: la prima ricerca su YouTube dal telefono e' molto piu' veloce
+        threading.Thread(target=lambda: __import__("yt_dlp"), daemon=True, name="ksb-ytdlp-warm").start()
         for port in range(self.base_port, self.base_port + 20):
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             try:

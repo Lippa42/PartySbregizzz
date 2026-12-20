@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shutil
 from dataclasses import dataclass
+import os
 from pathlib import Path
 from typing import Callable
 
@@ -30,14 +31,36 @@ class SourceResult:
 
 def _ydl_base_opts() -> dict:
     opts = {"quiet": True, "no_warnings": True, "noprogress": True}
+    # YouTube vuole un motore JavaScript: deno (installato coi componenti) e, come riserva, il Node
+    # che c'e' dentro l'app (utile sui Mac vecchi dove deno recente non parte)
+    node = os.environ.get("KSB_NODE_BIN")
+    if node and Path(node).exists():
+        opts["js_runtimes"] = {"deno": {}, "node": {"path": node}}
     ff = find_binary("ffmpeg")
     if ff:
         opts["ffmpeg_location"] = str(Path(ff).parent)
     return opts
 
 
+_search_cache: dict[tuple, tuple[float, list]] = {}
+
+
 def youtube_search(query: str, limit: int = 12) -> list[dict]:
-    """Ricerca su YouTube senza chiave API."""
+    """Ricerca su YouTube senza chiave API (risultati tenuti 10 minuti)."""
+    import time
+    key = (query.strip().lower(), int(limit))
+    hit = _search_cache.get(key)
+    if hit and time.time() - hit[0] < 600:
+        return [dict(r) for r in hit[1]]
+    res = _youtube_search(query, limit)
+    if res:
+        _search_cache[key] = (time.time(), res)
+        while len(_search_cache) > 60:
+            _search_cache.pop(next(iter(_search_cache)))
+    return [dict(r) for r in res]
+
+
+def _youtube_search(query: str, limit: int = 12) -> list[dict]:
     import yt_dlp
 
     opts = _ydl_base_opts() | {"extract_flat": "in_playlist", "skip_download": True}

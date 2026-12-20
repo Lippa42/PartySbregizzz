@@ -909,7 +909,7 @@ body.lowfx .st-cornice .fr-fx { display: none; }
 .tb-board i.hit{background:#c1121f;color:#fff}
 .tb-board i.last{background:#ffd23f;color:#7a0b0b;animation:tbblink 1s 3}
 @keyframes tbblink{50%{transform:scale(1.18)}}
-.tb-banner{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#000a;animation:pop .5s;transition:opacity .8s}
+.tb-banner{position:absolute;inset:0;z-index:6;display:grid;place-content:center;text-align:center;background:#000a;animation:pop .5s;transition:opacity .8s}
 .tb-banner.go{opacity:0;pointer-events:none}
 .tb-banner div{font:900 18vh/1 system-ui;color:#ffd23f;text-shadow:0 0 4vh #e63946}
 .tb-banner.tombola div{font-size:24vh}
@@ -918,3 +918,13 @@ body.lowfx .st-cornice .fr-fx { display: none; }
 .st-anno span{background:var(--c,#fff3);border-radius:1.4vh;padding:.8vh 1.8vh;font-size:3vh}
 .st-anno span.bull{outline:.5vh solid #ffd23f}
 body.lowfx .tb-bigball.roll,body.lowfx .tb-board i.last{animation:none}
+
+/* ---- avviso aggiornamento */
+.upd-banner { position: fixed; right: 18px; bottom: 18px; z-index: 9000; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px;
+  background: linear-gradient(135deg, #2a1650, #1a0f33); border: 1px solid #7c4dff88; border-radius: 14px; box-shadow: 0 10px 30px #0008; color: #fff; font-size: 14px; animation: pop .35s; }
+
+/* «Completa il testo»: righe accese a tempo con l'audio */
+.st-lyr.sync .ctx, .st-lyr.sync .tgt { opacity: .35; transition: opacity .25s, transform .25s, color .25s; }
+.st-lyr.sync .ctx.done { opacity: .6; }
+.st-lyr.sync .now { opacity: 1; transform: scale(1.04); color: #fff; text-shadow: 0 0 2vh rgba(255, 79, 216, .55); }
+.tb-won div{background:#0009;border-radius:1.2vh;padding:.4vh 1.2vh;display:inline-block}

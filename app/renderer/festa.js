@@ -4,6 +4,7 @@ import { FRAME_LIST } from './frames.js';
 import { GameBackground, GAME_THEMES, loadLook, saveLook } from './gamebg.js';
 import { SOUND_LABELS } from './sounds.js';
 import { GameMusic } from './musicbed.js';
+import { GameScore, scoreFor } from './gamescore.js';
 import { GameAudio } from './gameaudio.js';
 import { JoinCard } from './joincard.js';
 import { TutorialCard } from './tutorial.js';
@@ -27,9 +28,15 @@ export function initFesta(ctx) {
   // il testo di «Continua tu!» parte quando l'audio si sente davvero (anche sulla TV)
   gameAudio.onStart = (clip, at) => {
     stage.clipAt?.(clip.seq, at);
+    // al motore: il pezzo si sente adesso (i tempi del gioco partono da qui, non da quando e' stato chiesto)
+    setTimeout(() => host?.send({ t: 'game', a: 'clip_started', seq: clip.seq }), Math.max(0, at - performance.now()));
     if (ctx.tvActive()) ctx.toTv({ type: 'clipat', seq: clip.seq, delay: at - performance.now() });
   };
   const gameMusic = new GameMusic({ file: (id, n) => api().file(id, n), media: (p) => api().media(p) });
+  // colonna sonora dei giochi: si aggiorna con lo stato e ogni mezzo secondo (ultimi secondi piu' tesi)
+  const gameScore = new GameScore();
+  let stAt = 0;
+  setInterval(() => { if (S) gameScore.update(scoreFor(S, (performance.now() - stAt) / 1000)); }, 500);
   gameMusic.onEnded = (x) => send({ t: 'gmusic', a: 'ended', tid: x.tid, seq: x.seq });
   let gSel = null;
   // tratti di "Disegna e indovina": se lo schermo ne ha persi qualcuno li richiede tutti
@@ -129,6 +136,8 @@ export function initFesta(ctx) {
     updateStage();
     gameAudio.update(st);
     gameMusic.update(st.gmusic);
+    stAt = performance.now();
+    gameScore.update(scoreFor(st, 0));
     // QR "entra al volo": sulla TV se c'e' (arriva con lo stato), altrimenti qui sopra a tutto
     joinCard.render(ctx.tvActive() ? { ...st, joincard: null } : st, jcQr());
     tutorial.render(ctx.tvActive() ? null : st);
