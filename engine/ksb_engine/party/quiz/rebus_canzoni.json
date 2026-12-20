@@ -1,0 +1,718 @@
+{
+"id": "rebus_canzoni",
+"name": "Emoji-rebus: canzoni",
+"icon": "🎵",
+"order": 20,
+"questions": [
+[
+"Che canzone è? 💙🎨💙🕊️",
+[
+"Nel blu dipinto di blu",
+"Azzurro",
+"Il cielo in una stanza",
+"Volare via"
+],
+1
+],
+[
+"Che canzone è? ☀️🧂🌊",
+[
+"Sapore di sale",
+"Mare mare",
+"Abbronzatissima",
+"Vamos a la playa"
+],
+2
+],
+[
+"Che canzone è? 👦🏠🌳➡️🏙️",
+[
+"Il ragazzo della via Gluck",
+"Piazza Grande",
+"Ragazzo fortunato",
+"Generale"
+],
+2
+],
+[
+"Che canzone è? 🍦🍫",
+[
+"Gelato al cioccolato",
+"Marmellata #25",
+"Tintarella di luna",
+"Champagne"
+],
+1
+],
+[
+"Che canzone è? 🐱⚫🙏",
+[
+"Volevo un gatto nero",
+"44 gatti",
+"Occhi di gatto",
+"Il gatto e la volpe"
+],
+2
+],
+[
+"Che canzone è? 🐊❓🗣️",
+[
+"Il coccodrillo come fa",
+"Il katalicammello",
+"Il pulcino pio",
+"Nella vecchia fattoria"
+],
+2
+],
+[
+"Che canzone è? 🐣🎵🐣",
+[
+"Il pulcino pio",
+"Il ballo del qua qua",
+"Popoff",
+"Il valzer del moscerino"
+],
+1
+],
+[
+"Che canzone è? 👨‍🎤🇮🇹🍝🎸",
+[
+"L'italiano",
+"Italodisco",
+"Un'estate italiana",
+"Tu vuò fà l'americano"
+],
+2
+],
+[
+"Che canzone è? 🌍🎉🙋",
+[
+"L'ombelico del mondo",
+"Balliamo sul mondo",
+"Il mondo",
+"Felicità"
+],
+2
+],
+[
+"Che canzone è? 😊🍷🥂☀️",
+[
+"Felicità",
+"Su di noi",
+"Champagne",
+"Gioca jouer"
+],
+1
+],
+[
+"Che canzone è? 👄🗣️👄🗣️",
+[
+"Parole parole",
+"Fiumi di parole",
+"Pensieri e parole",
+"Se telefonando"
+],
+2
+],
+[
+"Che canzone è? 🌹🌹",
+[
+"Rose rosse",
+"Fiori rosa fiori di pesco",
+"Bocca di rosa",
+"Ci vuole un fiore"
+],
+2
+],
+[
+"Che canzone è? 🌙🏖️👙🔥",
+[
+"Tintarella di luna",
+"Abbronzatissima",
+"Sapore di sale",
+"Luna"
+],
+1
+],
+[
+"Che canzone è? 🧑‍🎓📖🌙😰",
+[
+"Notte prima degli esami",
+"Sere nere",
+"Certe notti",
+"Notte stellata"
+],
+2
+],
+[
+"Che canzone è? 🌃🌃",
+[
+"Certe notti",
+"Sere nere",
+"Notte prima degli esami",
+"Bella notte"
+],
+2
+],
+[
+"Che canzone è? ☀️🏝️🥥",
+[
+"Vamos a la playa",
+"Tropicana",
+"Una vita in vacanza",
+"Mare mare"
+],
+1
+],
+[
+"Che canzone è? ☕☕👵",
+[
+"Il caffè della Peppina",
+"Le tagliatelle di nonna Pina",
+"Viva la pappa col pomodoro",
+"Il cuoco pasticcione"
+],
+2
+],
+[
+"Che canzone è? 🍅🍲🎉",
+[
+"Viva la pappa col pomodoro",
+"Le tagliatelle di nonna Pina",
+"Il caffè della Peppina",
+"Gelato al cioccolato"
+],
+2
+],
+[
+"Che canzone è? 🌸🌸🍑",
+[
+"Fiori rosa fiori di pesco",
+"I giardini di marzo",
+"Ci vuole un fiore",
+"Rose rosse"
+],
+1
+],
+[
+"Che canzone è? 🚶‍♂️🎒🌍",
+[
+"Io vagabondo",
+"Sì, viaggiare",
+"Strada facendo",
+"Io camminerò"
+],
+2
+],
+[
+"Che canzone è? 🐺⚠️👀",
+[
+"Attenti al lupo",
+"Il gatto e la volpe",
+"I Watussi",
+"Furia cavallo del West"
+],
+2
+],
+[
+"Che canzone è? 🦁👑⭕",
+[
+"Il cerchio della vita",
+"Hakuna Matata",
+"Il re del mondo",
+"Il mondo è mio"
+],
+1
+],
+[
+"Che canzone è? ❄️⛄🤝",
+[
+"Facciamo un pupazzo insieme?",
+"All'alba sorgerò",
+"Nell'ignoto",
+"Libera"
+],
+2
+],
+[
+"Che canzone è? 🌊🐟🧜‍♀️",
+[
+"In fondo al mar",
+"Oltre l'orizzonte",
+"Parte del tuo mondo",
+"Due mondi"
+],
+2
+],
+[
+"Che canzone è? 🧞🪔🧞",
+[
+"Un amico come me",
+"Il mondo è mio",
+"Hakuna Matata",
+"Hai un amico in me"
+],
+1
+],
+[
+"Che canzone è? 🍬🥄💊",
+[
+"Un poco di zucchero",
+"Supercalifragilistichespiralidoso",
+"Bibbidi-Bobbidi-Bu",
+"Stia con noi"
+],
+2
+],
+[
+"Che canzone è? 🍝🐶🐶🌙",
+[
+"Bella notte",
+"Siamo siamesi",
+"Un giorno il mio principe verrà",
+"Lo stretto indispensabile"
+],
+2
+],
+[
+"Che canzone è? 🤠🤝🧸",
+[
+"Hai un amico in me",
+"Un amico come me",
+"Amico",
+"Ci vorrebbe un amico"
+],
+1
+],
+[
+"Che canzone è? 🟡🚢🌊",
+[
+"Yellow Submarine",
+"Yellow",
+"Wonderwall",
+"Rocket Man"
+],
+2
+],
+[
+"Che canzone è? ☔💃",
+[
+"Umbrella",
+"Rain on Me",
+"Purple Rain",
+"Halo"
+],
+2
+],
+[
+"Che canzone è? 💜🌧️",
+[
+"Purple Rain",
+"Rain on Me",
+"Umbrella",
+"Blue (Da Ba Dee)"
+],
+1
+],
+[
+"Che canzone è? 🚀👨",
+[
+"Rocket Man",
+"Fly Me to the Moon",
+"Space Oddity",
+"Starman"
+],
+2
+],
+[
+"Che canzone è? 🌙🚀🎷",
+[
+"Fly Me to the Moon",
+"Rocket Man",
+"Moonlight",
+"Blue Moon"
+],
+2
+],
+[
+"Che canzone è? 👸🎶💃",
+[
+"Dancing Queen",
+"Like a Prayer",
+"Bad Romance",
+"Wannabe"
+],
+1
+],
+[
+"Che canzone è? 🐅👁️",
+[
+"Eye of the Tiger",
+"Hotel California",
+"Africa",
+"Highway to Hell"
+],
+2
+],
+[
+"Che canzone è? 🏨🌴☀️",
+[
+"Hotel California",
+"Africa",
+"Livin' la Vida Loca",
+"La Bamba"
+],
+2
+],
+[
+"Che canzone è? 🛣️🔥😈",
+[
+"Highway to Hell",
+"Hotel California",
+"Bad Romance",
+"Toxic"
+],
+1
+],
+[
+"Che canzone è? 💍🌧️🙏",
+[
+"Like a Prayer",
+"Livin' on a Prayer",
+"Hallelujah",
+"Imagine"
+],
+2
+],
+[
+"Che canzone è? 🔵🔵🔵🎶",
+[
+"Blue (Da Ba Dee)",
+"Yellow",
+"Purple Rain",
+"Barbie Girl"
+],
+2
+],
+[
+"Che canzone è? 👱‍♀️🎀💗",
+[
+"Barbie Girl",
+"Wannabe",
+"Toxic",
+"Girls Just Want to Have Fun"
+],
+1
+],
+[
+"Che canzone è? 🧟",
+[
+"Zombie",
+"Thriller",
+"Creep",
+"Toxic"
+],
+2
+],
+[
+"Che canzone è? 💔🚢🌊",
+[
+"My Heart Will Go On",
+"Total Eclipse of the Heart",
+"Someone Like You",
+"Unchained Melody"
+],
+2
+],
+[
+"Che canzone è? 🍓🍑😊",
+[
+"Shape of You",
+"Perfect",
+"Happy",
+"Flowers"
+],
+1
+],
+[
+"Che canzone è? 💐",
+[
+"Flowers",
+"Rose rosse",
+"Ci vuole un fiore",
+"Bella"
+],
+2
+],
+[
+"Che canzone è? 😀👏",
+[
+"Happy",
+"Applausi",
+"Felicità",
+"Penso positivo"
+],
+2
+],
+[
+"Che canzone è? 👍🧠",
+[
+"Penso positivo",
+"Pensieri e parole",
+"Pensa",
+"Pensiero stupendo"
+],
+1
+],
+[
+"Che canzone è? 🦈👶",
+[
+"Baby Shark",
+"...Baby One More Time",
+"Il pulcino pio",
+"Yellow Submarine"
+],
+2
+],
+[
+"Che canzone è? 🐴🤠🌵",
+[
+"Furia cavallo del West",
+"I Watussi",
+"Tu vuò fà l'americano",
+"El diablo"
+],
+2
+],
+[
+"Che canzone è? 👧🏔️🐐",
+[
+"Heidi",
+"Lady Oscar",
+"Occhi di gatto",
+"Pollon, Pollon combinaguai"
+],
+1
+],
+[
+"Che canzone è? 🛸🤖",
+[
+"Ufo Robot",
+"Capitan Harlock",
+"Pokémon",
+"Transformers"
+],
+2
+],
+[
+"Che canzone è? 🏐❤️👫",
+[
+"Mila e Shiro, due cuori nella pallavolo",
+"Holly e Benji, due fuoriclasse",
+"Kiss Me Licia",
+"Lady Oscar"
+],
+2
+],
+[
+"Che canzone è? ⚽⚽🏆",
+[
+"Holly e Benji, due fuoriclasse",
+"Siamo una squadra fortissimi",
+"Un'estate italiana",
+"We Are the Champions"
+],
+1
+],
+[
+"Che canzone è? 🏆👑🎤",
+[
+"We Are the Champions",
+"Don't Stop Me Now",
+"Bohemian Rhapsody",
+"I Will Survive"
+],
+2
+],
+[
+"Che canzone è? 💪🙂🔥",
+[
+"I Will Survive",
+"Respect",
+"The Best",
+"Eye of the Tiger"
+],
+2
+],
+[
+"Che canzone è? 🗽🗽",
+[
+"New York, New York",
+"Empire State of Mind",
+"Hotel California",
+"My Way"
+],
+1
+],
+[
+"Che canzone è? 🛣️🙋‍♂️",
+[
+"My Way",
+"Strada facendo",
+"Highway to Hell",
+"Io vagabondo"
+],
+2
+],
+[
+"Che canzone è? 😢👁️💧",
+[
+"Una lacrima sul viso",
+"Il chianto",
+"Pensiero stupendo",
+"La solitudine"
+],
+2
+],
+[
+"Che canzone è? ❤️🤪",
+[
+"Cuore matto",
+"Cuore",
+"Se m'innamoro",
+"Ti amo"
+],
+1
+],
+[
+"Che canzone è? 🎎",
+[
+"La bambola",
+"Barbie Girl",
+"Bella",
+"Il triangolo"
+],
+2
+],
+[
+"Che canzone è? 🔺",
+[
+"Il triangolo",
+"Il cielo",
+"Gli anni",
+"Amico"
+],
+2
+],
+[
+"Che canzone è? 🕷️👨🔫",
+[
+"Hanno ucciso l'Uomo Ragno",
+"Sei un mito",
+"Nord sud ovest est",
+"Tieni il tempo"
+],
+1
+],
+[
+"Che canzone è? 🧭⬆️⬇️⬅️➡️",
+[
+"Nord sud ovest est",
+"Hanno ucciso l'Uomo Ragno",
+"Gli anni",
+"Come mai"
+],
+2
+],
+[
+"Che canzone è? 🍔🍟",
+[
+"Gli anni",
+"Come mai",
+"Sei un mito",
+"La regola dell'amico"
+],
+2
+],
+[
+"Che canzone è? 📸👁️",
+[
+"Ti scatterò una foto",
+"Occhi di gatto",
+"Sere nere",
+"Perdono"
+],
+1
+],
+[
+"Che canzone è? 🌅🧭",
+[
+"Luce (Tramonti a nord est)",
+"Due destini",
+"Destinazione paradiso",
+"Estate"
+],
+2
+],
+[
+"Che canzone è? 🌍❌🎵",
+[
+"Chi fermerà la musica",
+"Il mondo",
+"Musica leggerissima",
+"Balliamo sul mondo"
+],
+2
+],
+[
+"Che canzone è? 💰💰",
+[
+"Soldi",
+"Svalutation",
+"Mamma Maria",
+"Gelato al cioccolato"
+],
+1
+],
+[
+"Che canzone è? 🤐👍",
+[
+"Zitti e buoni",
+"Brividi",
+"Fai rumore",
+"La noia"
+],
+2
+],
+[
+"Che canzone è? 🥶🥶",
+[
+"Brividi",
+"Ma che freddo fa",
+"Zitti e buoni",
+"Mille"
+],
+2
+],
+[
+"Che canzone è? 😴🥱",
+[
+"La noia",
+"Tutto il resto è noia",
+"Svegliarsi la mattina",
+"Musica leggerissima"
+],
+1
+],
+[
+"Che canzone è? 🍹🌴💃",
+[
+"Tropicana",
+"Margarita",
+"Mambo salentino",
+"Pamplona"
+],
+2
+]
+]
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+out/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# binari scaricati al momento del pacchetto
+build/bin/
+*.AppImage
+*.zip
+*.dmg
+# dati personali: brani, testi, foto della festa
+data/
+*.ksb

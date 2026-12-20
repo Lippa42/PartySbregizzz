@@ -1,0 +1,608 @@
+{
+"id": "rebus_film",
+"name": "Emoji-rebus: film e cartoni",
+"icon": "🎬",
+"order": 21,
+"questions": [
+[
+"Che film è? 🦁👑",
+[
+"Il Re Leone",
+"Il libro della giungla",
+"Madagascar",
+"Zootropolis"
+],
+1
+],
+[
+"Che film è? ❄️👸👸⛄",
+[
+"Frozen",
+"Biancaneve e i sette nani",
+"La Bella e la Bestia",
+"Rapunzel"
+],
+2
+],
+[
+"Che film è? 🐠🔍👨‍👦",
+[
+"Alla ricerca di Nemo",
+"La Sirenetta",
+"Oceania",
+"Lo squalo"
+],
+2
+],
+[
+"Che film è? 🧜‍♀️🦀🔱",
+[
+"La Sirenetta",
+"Oceania",
+"Alla ricerca di Nemo",
+"Pocahontas"
+],
+1
+],
+[
+"Che film è? 🍎👸7️⃣",
+[
+"Biancaneve e i sette nani",
+"Cenerentola",
+"La bella addormentata",
+"Rapunzel"
+],
+2
+],
+[
+"Che film è? 👠🎃🕛",
+[
+"Cenerentola",
+"Biancaneve e i sette nani",
+"La Bella e la Bestia",
+"Shrek"
+],
+2
+],
+[
+"Che film è? 🌹🏰🐻",
+[
+"La Bella e la Bestia",
+"Shrek",
+"Il gobbo di Notre Dame",
+"Frozen"
+],
+1
+],
+[
+"Che film è? 👱‍♀️💇‍♀️🗼🦎",
+[
+"Rapunzel",
+"Ribelle",
+"Frozen",
+"Cenerentola"
+],
+2
+],
+[
+"Che film è? 🤠🚀🧸",
+[
+"Toy Story",
+"Wall-E",
+"Gli Incredibili",
+"Monsters & Co."
+],
+2
+],
+[
+"Che film è? 👹👁️🚪",
+[
+"Monsters & Co.",
+"Toy Story",
+"Inside Out",
+"Shrek"
+],
+1
+],
+[
+"Che film è? 🎈🎈🏠👴",
+[
+"Up",
+"Wall-E",
+"Coco",
+"Ratatouille"
+],
+2
+],
+[
+"Che film è? 🐀👨‍🍳🍲",
+[
+"Ratatouille",
+"Up",
+"Cars",
+"Coco"
+],
+2
+],
+[
+"Che film è? 🏎️⚡",
+[
+"Cars",
+"Planes",
+"Toy Story",
+"Gli Incredibili"
+],
+1
+],
+[
+"Che film è? 💀🎸🌼",
+[
+"Coco",
+"Encanto",
+"Il libro della vita",
+"Oceania"
+],
+2
+],
+[
+"Che film è? 😃😢😡😱🤢",
+[
+"Inside Out",
+"Gli Incredibili",
+"Coco",
+"Soul"
+],
+2
+],
+[
+"Che film è? 🧑‍🦱🦸‍♂️👪",
+[
+"Gli Incredibili",
+"Inside Out",
+"Toy Story",
+"Big Hero 6"
+],
+1
+],
+[
+"Che film è? 🟢👹🐴",
+[
+"Shrek",
+"Il Grinch",
+"Monsters & Co.",
+"Madagascar"
+],
+2
+],
+[
+"Che film è? 🦓🦒🦛🦁🗽",
+[
+"Madagascar",
+"Il Re Leone",
+"Zootropolis",
+"Rio"
+],
+2
+],
+[
+"Che film è? 👨‍🦲🧣👧👧👧🍌",
+[
+"Cattivissimo me",
+"Megamind",
+"Shrek",
+"Up"
+],
+1
+],
+[
+"Che film è? 🐼🥋",
+[
+"Kung Fu Panda",
+"Mulan",
+"Karate Kid",
+"Il libro della giungla"
+],
+2
+],
+[
+"Che film è? 🐉⚔️👧🇨🇳",
+[
+"Mulan",
+"Kung Fu Panda",
+"Raya",
+"Oceania"
+],
+2
+],
+[
+"Che film è? 🌊🏝️🐔⛵",
+[
+"Oceania",
+"La Sirenetta",
+"Pocahontas",
+"Lilo & Stitch"
+],
+1
+],
+[
+"Che film è? 👽💙🌺",
+[
+"Lilo & Stitch",
+"E.T. l'extra-terrestre",
+"Oceania",
+"Toy Story"
+],
+2
+],
+[
+"Che film è? 👽🚲🌕",
+[
+"E.T. l'extra-terrestre",
+"Lilo & Stitch",
+"Incontri ravvicinati",
+"Men in Black"
+],
+2
+],
+[
+"Che film è? 🦖🦕🏝️",
+[
+"Jurassic Park",
+"Il mondo perduto",
+"Godzilla",
+"King Kong"
+],
+1
+],
+[
+"Che film è? 🚢🧊💑",
+[
+"Titanic",
+"Lo squalo",
+"Pirati dei Caraibi",
+"Avatar"
+],
+2
+],
+[
+"Che film è? 🦈🏖️🎶",
+[
+"Lo squalo",
+"Titanic",
+"Alla ricerca di Nemo",
+"Free Willy"
+],
+2
+],
+[
+"Che film è? ⚡👓🧙‍♂️",
+[
+"Harry Potter",
+"Il Signore degli Anelli",
+"Le cronache di Narnia",
+"Animali fantastici"
+],
+1
+],
+[
+"Che film è? 💍🌋🧙‍♂️",
+[
+"Il Signore degli Anelli",
+"Harry Potter",
+"Lo Hobbit",
+"Narnia"
+],
+2
+],
+[
+"Che film è? ⭐⚔️🌌",
+[
+"Star Wars",
+"Star Trek",
+"Avatar",
+"Interstellar"
+],
+2
+],
+[
+"Che film è? 🚗⏰⚡🔙",
+[
+"Ritorno al futuro",
+"Cars",
+"Fast & Furious",
+"Terminator"
+],
+1
+],
+[
+"Che film è? 🕷️🧑",
+[
+"Spider-Man",
+"Batman",
+"Superman",
+"Ant-Man"
+],
+2
+],
+[
+"Che film è? 🦇🧑🌃",
+[
+"Batman",
+"Spider-Man",
+"Dracula",
+"Superman"
+],
+2
+],
+[
+"Che film è? 🔵🧑‍🤝‍🧑🌳",
+[
+"Avatar",
+"I Puffi",
+"Pandora",
+"Aladdin"
+],
+1
+],
+[
+"Che film è? 🧞🪔🐒",
+[
+"Aladdin",
+"Il libro della giungla",
+"Sinbad",
+"Mulan"
+],
+2
+],
+[
+"Che film è? 🐻🐍🐯👦🌴",
+[
+"Il libro della giungla",
+"Tarzan",
+"Il Re Leone",
+"Madagascar"
+],
+2
+],
+[
+"Che film è? 🐒👨🌳🌿",
+[
+"Tarzan",
+"Il libro della giungla",
+"King Kong",
+"Il pianeta delle scimmie"
+],
+1
+],
+[
+"Che film è? 🐶🐶🐶🐶🐶… 101",
+[
+"La carica dei 101",
+"Lilli e il vagabondo",
+"Bolt",
+"Red e Toby"
+],
+2
+],
+[
+"Che film è? 🐱🎩🎷🗼",
+[
+"Gli Aristogatti",
+"Lilli e il vagabondo",
+"Ratatouille",
+"Il gatto con gli stivali"
+],
+2
+],
+[
+"Che film è? ☂️👩🌬️🏠",
+[
+"Mary Poppins",
+"Pocahontas",
+"Up",
+"Il mago di Oz"
+],
+1
+],
+[
+"Che film è? 🧚‍♀️👦🏴‍☠️🐊",
+[
+"Peter Pan",
+"Pirati dei Caraibi",
+"Hook",
+"Pinocchio"
+],
+2
+],
+[
+"Che film è? 🤥👃🪵🐳",
+[
+"Pinocchio",
+"Peter Pan",
+"Dumbo",
+"Alla ricerca di Nemo"
+],
+2
+],
+[
+"Che film è? 🐘👂✈️",
+[
+"Dumbo",
+"Bambi",
+"Il Re Leone",
+"Madagascar"
+],
+1
+],
+[
+"Che film è? 🦌🌲🐰",
+[
+"Bambi",
+"Dumbo",
+"Frozen",
+"Robin Hood"
+],
+2
+],
+[
+"Che film è? 🎄😠💚",
+[
+"Il Grinch",
+"Shrek",
+"Mamma ho perso l'aereo",
+"Polar Express"
+],
+2
+],
+[
+"Che film è? 🏠👦🎄🪤",
+[
+"Mamma ho perso l'aereo",
+"Il Grinch",
+"Una poltrona per due",
+"Elf"
+],
+1
+],
+[
+"Che film è? 🚂🎄❄️",
+[
+"Polar Express",
+"Il Grinch",
+"Klaus",
+"Frozen"
+],
+2
+],
+[
+"Che film è? 👻🚫🔫",
+[
+"Ghostbusters",
+"Men in Black",
+"Casper",
+"Beetlejuice"
+],
+2
+],
+[
+"Che film è? 🖤👔👔👽",
+[
+"Men in Black",
+"Ghostbusters",
+"Matrix",
+"Independence Day"
+],
+1
+],
+[
+"Che film è? 💊🔴🔵🕶️",
+[
+"Matrix",
+"Men in Black",
+"Inception",
+"Terminator"
+],
+2
+],
+[
+"Che film è? 🤖👍🔥👋",
+[
+"Terminator",
+"Robocop",
+"Matrix",
+"Wall-E"
+],
+2
+],
+[
+"Che film è? 🤖🌱🗑️",
+[
+"Wall-E",
+"Terminator",
+"Robots",
+"Big Hero 6"
+],
+1
+],
+[
+"Che film è? 🏴‍☠️☠️🚢🦜",
+[
+"Pirati dei Caraibi",
+"Peter Pan",
+"Hook",
+"L'isola del tesoro"
+],
+2
+],
+[
+"Che film è? 🍫🏭🎩",
+[
+"La fabbrica di cioccolato",
+"Matilda",
+"Ratatouille",
+"Charlie e Lola"
+],
+2
+],
+[
+"Che film è? 🎈🤡🚣‍♂️🌧️",
+[
+"It",
+"Joker",
+"Ghostbusters",
+"Coraline"
+],
+1
+],
+[
+"Che film è? 🃏😂🎭",
+[
+"Joker",
+"Batman",
+"It",
+"Il cavaliere oscuro"
+],
+2
+],
+[
+"Che film è? 🍝👨‍👩‍👧🏡🇮🇹",
+[
+"La vita è bella",
+"Benvenuti al Sud",
+"Il postino",
+"Nuovo Cinema Paradiso"
+],
+2
+],
+[
+"Che film è? 🎞️🎬👦🏘️",
+[
+"Nuovo Cinema Paradiso",
+"La vita è bella",
+"Il postino",
+"La grande bellezza"
+],
+1
+],
+[
+"Che film è? 🏖️⬇️🇮🇹🍕",
+[
+"Benvenuti al Sud",
+"Benvenuti al Nord",
+"Quo vado?",
+"Sole a catinelle"
+],
+2
+],
+[
+"Che film è? 🧑‍💼🔒📄🇳🇴",
+[
+"Quo vado?",
+"Benvenuti al Sud",
+"Che bella giornata",
+"Tolo Tolo"
+],
+2
+]
+]
+}

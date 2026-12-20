@@ -1,0 +1,18 @@
+KaraSbregizz 1.0.0-rc4 per Mac (Intel)
+
+1. Trascina KaraSbregizz.app nella cartella Applicazioni.
+2. La prima volta: tasto destro (o Ctrl+clic) su KaraSbregizz -> Apri -> Apri.
+   Su macOS 15 e successivi, se non compare "Apri": prova ad aprirla, poi vai in
+   Impostazioni di Sistema -> Privacy e sicurezza -> in fondo "Apri comunque".
+3. Se macOS dice che l'app "e' danneggiata", apri il Terminale e scrivi:
+      xattr -cr /Applications/KaraSbregizz.app
+   poi riaprila (succede perche' l'app non e' firmata con un account Apple).
+4. Al primo avvio premi "Installa": scarica una volta sola i componenti (5-15 minuti).
+5. Quando macOS chiede il microfono, premi "Consenti".
+
+EDIZIONE PER CANTARE (Mac Intel)
+Sui Mac Intel la preparazione dei brani (separazione della voce) non e' disponibile:
+i brani si preparano sul PC Windows e si portano qui.
+  - Sul PC: Libreria -> "Esporta tutto" (un file .ksbc con tutti i brani e le raccolte)
+  - Sul Mac: Libreria -> "Importa" e scegli il file (anche da chiavetta o cartella condivisa).
+Tutto il resto funziona: effetti voce, autotune, festa col telefono, quiz e giochi.

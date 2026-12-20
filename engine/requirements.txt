@@ -1,0 +1,24 @@
+# Motore KaraSbregizz.
+# torch e onnxruntime NON sono qui: l'installer sceglie la versione giusta per l'hardware
+#   NVIDIA  -> torch CUDA (cu128) + onnxruntime-gpu
+#   altro   -> torch CPU + onnxruntime-directml
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2
+requests>=2.31
+yt-dlp[default]>=2025.11.12
+mutagen>=1.47
+numpy>=1.26
+librosa>=0.10
+soundfile>=0.12
+audioread>=3.0
+psutil>=5.9
+audio-separator>=0.30
+openai-whisper>=20240930
+stable-ts>=2.17
+sounddevice>=0.5.1
+pedalboard>=0.9.10
+pillow>=10
+pillow-heif>=0.16
+qrcode>=7.4
+websockets>=12

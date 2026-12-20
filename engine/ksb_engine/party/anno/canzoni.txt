@@ -1,0 +1,485 @@
+# Anno di uscita dei brani della lista iniziale (titolo|artista|anno). Solo quelli certi.
+Azzurro|Adriano Celentano|1968
+Una carezza in un pugno|Adriano Celentano|1968
+Il ragazzo della via Gluck|Adriano Celentano|1966
+Nel blu dipinto di blu|Domenico Modugno|1958
+Emozioni|Lucio Battisti|1970
+La canzone del sole|Lucio Battisti|1971
+Il mio canto libero|Lucio Battisti|1972
+Pensieri e parole|Lucio Battisti|1971
+La donna cannone|Francesco De Gregori|1983
+Rimmel|Francesco De Gregori|1975
+Generale|Francesco De Gregori|1978
+Piazza Grande|Lucio Dalla|1972
+Caruso|Lucio Dalla|1986
+L'anno che verrà|Lucio Dalla|1979
+La cura|Franco Battiato|1996
+Centro di gravità permanente|Franco Battiato|1981
+Bocca di rosa|Fabrizio De André|1967
+La canzone di Marinella|Fabrizio De André|1964
+Sei bellissima|Loredana Bertè|1975
+Non sono una signora|Loredana Bertè|1982
+Almeno tu nell'universo|Mia Martini|1989
+Gli uomini non cambiano|Mia Martini|1992
+Grande grande grande|Mina|1972
+Ancora|Eduardo De Crescenzo|1981
+Una storia importante|Eros Ramazzotti|1985
+Adesso tu|Eros Ramazzotti|1986
+La solitudine|Laura Pausini|1993
+Strani amori|Laura Pausini|1994
+Certe notti|Ligabue|1995
+Balliamo sul mondo|Ligabue|1990
+Io vagabondo|Nomadi|1972
+Pensiero|Pooh|1971
+Uomini soli|Pooh|1990
+Notte prima degli esami|Antonello Venditti|1984
+Ti amo|Umberto Tozzi|1977
+Gloria|Umberto Tozzi|1979
+Gianna|Rino Gaetano|1978
+Il cielo è sempre più blu|Rino Gaetano|1975
+Sere nere|Tiziano Ferro|2003
+Perdono|Tiziano Ferro|2001
+50 Special|Lùnapop|1999
+Luce (Tramonti a nord est)|Elisa|2001
+Quello che le donne non dicono|Fiorella Mannoia|1987
+Il cielo in una stanza|Gino Paoli|1960
+Sapore di sale|Gino Paoli|1963
+Margherita|Riccardo Cocciante|1976
+Bella senz'anima|Riccardo Cocciante|1974
+L'italiano|Toto Cutugno|1983
+Maledetta primavera|Loretta Goggi|1981
+Montagne verdi|Marcella Bella|1972
+Un'emozione da poco|Anna Oxa|1978
+Soldi|Mahmood|2019
+Zitti e buoni|Måneskin|2021
+Urlando contro il cielo|Ligabue|1991
+Piccola stella senza cielo|Ligabue|1990
+Acqua azzurra, acqua chiara|Lucio Battisti|1969
+I giardini di marzo|Lucio Battisti|1972
+Fiori rosa fiori di pesco|Lucio Battisti|1970
+Mi ritorni in mente|Lucio Battisti|1969
+Ancora tu|Lucio Battisti|1976
+E penso a te|Lucio Battisti|1972
+Sì, viaggiare|Lucio Battisti|1977
+Una donna per amico|Lucio Battisti|1978
+Svalutation|Adriano Celentano|1976
+Prisencolinensinainciusol|Adriano Celentano|1972
+L'emozione non ha voce|Adriano Celentano|1999
+Meraviglioso|Domenico Modugno|1968
+Buonanotte fiorellino|Francesco De Gregori|1975
+4 marzo 1943|Lucio Dalla|1971
+Attenti al lupo|Lucio Dalla|1990
+Cuccurucucù|Franco Battiato|1981
+Voglio vederti danzare|Franco Battiato|1982
+Il pescatore|Fabrizio De André|1970
+Il mare d'inverno|Loredana Bertè|1983
+Minuetto|Mia Martini|1973
+Se telefonando|Mina|1966
+Tintarella di luna|Mina|1959
+E se domani|Mina|1964
+Vorrei che fosse amore|Mina|1968
+Senza fine|Gino Paoli|1961
+Più bella cosa|Eros Ramazzotti|1996
+Se bastasse una canzone|Eros Ramazzotti|1990
+Non c'è|Laura Pausini|1993
+Tra te e il mare|Laura Pausini|2000
+Roma capoccia|Antonello Venditti|1972
+Ci vorrebbe un amico|Antonello Venditti|1984
+Grazie Roma|Antonello Venditti|1983
+Tu|Umberto Tozzi|1978
+Io camminerò|Fausto Leali|1976
+Nuntereggae più|Rino Gaetano|1978
+Mio fratello è figlio unico|Rino Gaetano|1976
+Imbranato|Tiziano Ferro|2002
+Ti scatterò una foto|Tiziano Ferro|2007
+Qualcosa di grande|Lùnapop|2000
+Marmellata #25|Cesare Cremonini|2005
+Poetica|Cesare Cremonini|2017
+Come si cambia|Fiorella Mannoia|1984
+Se stiamo insieme|Riccardo Cocciante|1991
+Quando finisce un amore|Riccardo Cocciante|1974
+Cervo a primavera|Riccardo Cocciante|1980
+Io canto|Riccardo Cocciante|1979
+Solo noi|Toto Cutugno|1980
+Piccola Katy|Pooh|1968
+Tanta voglia di lei|Pooh|1971
+Chi fermerà la musica|Pooh|1981
+Diamante|Zucchero|1989
+Il volo|Zucchero|1995
+Baila (Sexy Thing)|Zucchero|2001
+In ginocchio da te|Gianni Morandi|1964
+Fatti mandare dalla mamma|Gianni Morandi|1962
+Uno su mille|Gianni Morandi|1985
+Se m'innamoro|Ricchi e Poveri|1985
+Ti sento|Matia Bazar|1985
+Vacanze romane|Matia Bazar|1983
+Cosa resterà degli anni '80|Raf|1989
+Bello e impossibile|Gianna Nannini|1986
+Meravigliosa creatura|Gianna Nannini|2004
+I maschi|Gianna Nannini|1987
+L'isola che non c'è|Edoardo Bennato|1980
+I migliori anni della nostra vita|Renato Zero|1995
+Il triangolo|Renato Zero|1978
+Amico|Renato Zero|1980
+Mi vendo|Renato Zero|1977
+Spalle al muro|Renato Zero|1991
+Più su|Renato Zero|1981
+Cercami|Renato Zero|1998
+Il cielo|Renato Zero|1977
+Perdere l'amore|Massimo Ranieri|1988
+Rose rosse|Massimo Ranieri|1969
+Disperato|Marco Masini|1990
+Iris (tra le tue poesie)|Biagio Antonacci|1998
+Hanno ucciso l'Uomo Ragno|883|1992
+Nord sud ovest est|883|1993
+Come mai|883|1993
+Gli anni|883|1995
+Tieni il tempo|883|1995
+Sei un mito|883|1993
+La regola dell'amico|883|1995
+L'ombelico del mondo|Jovanotti|1995
+Penso positivo|Jovanotti|1994
+Ragazzo fortunato|Jovanotti|1992
+Bella|Jovanotti|1997
+A te|Jovanotti|2008
+Baciami ancora|Jovanotti|2010
+L'estate addosso|Jovanotti|2015
+Estate|Negramaro|2005
+Mentre tutto scorre|Negramaro|2005
+Come un pittore|Modà|2011
+Non è l'inferno|Emma|2012
+Immobile|Alessandra Amoroso|2009
+L'essenziale|Marco Mengoni|2013
+Guerriero|Marco Mengoni|2014
+Due vite|Marco Mengoni|2023
+Come saprei|Giorgia|1995
+E poi|Giorgia|1994
+Di sole e d'azzurro|Giorgia|2001
+Bruci la città|Irene Grandi|2007
+L'ultimo bacio|Carmen Consoli|2001
+Tutti i miei sbagli|Subsonica|2000
+Aspettando il sole|Neffa|1996
+Vamos a bailar (Esta vida nueva)|Paola & Chiara|2000
+Occidentali's Karma|Francesco Gabbani|2017
+Pensa|Fabrizio Moro|2007
+Mon amour|Annalisa|2023
+Bellissima|Annalisa|2022
+La noia|Angelina Mango|2024
+Andromeda|Elodie|2020
+Fiamme negli occhi|Coma_Cose|2021
+Riccione|Thegiornalisti|2017
+Italodisco|The Kolors|2023
+Il ballo delle incertezze|Ultimo|2018
+Tango|Tananai|2023
+Oggi sono io|Alex Britti|1999
+Salirò|Daniele Silvestri|2002
+Giudizi universali|Samuele Bersani|1997
+Capelli|Niccolò Fabi|1997
+Il solito sesso|Max Gazzè|2008
+Laura non c'è|Nek|1997
+Non dirgli mai|Gigi D'Alessio|2000
+Je so' pazzo|Pino Daniele|1979
+Napule è|Pino Daniele|1977
+Quanno chiove|Pino Daniele|1980
+Tu vuò fà l'americano|Renato Carosone|1956
+Malafemmena|Totò|1951
+Cuore|Rita Pavone|1963
+Il ballo del mattone|Rita Pavone|1963
+Una lacrima sul viso|Bobby Solo|1964
+Cuore matto|Little Tony|1967
+Ma che freddo fa|Nada|1969
+La bambola|Patty Pravo|1968
+Pensiero stupendo|Patty Pravo|1978
+L'appuntamento|Ornella Vanoni|1970
+Nessuno mi può giudicare|Caterina Caselli|1966
+29 settembre|Equipe 84|1967
+Sognando la California|Dik Dik|1966
+Applausi|I Camaleonti|1968
+Quella carezza della sera|New Trolls|1978
+Storie di tutti i giorni|Riccardo Fogli|1982
+Per Elisa|Alice|1981
+Non voglio mica la luna|Fiordaliso|1984
+Luna|Gianni Togni|1980
+Io che amo solo te|Sergio Endrigo|1962
+Vedrai vedrai|Luigi Tenco|1965
+Champagne|Peppino di Capri|1973
+Tutto il resto è noia|Franco Califano|1977
+Questo piccolo grande amore|Claudio Baglioni|1972
+Strada facendo|Claudio Baglioni|1981
+Avrai|Claudio Baglioni|1982
+Mille giorni di te e di me|Claudio Baglioni|1990
+Una città per cantare|Ron|1980
+Mare mare|Luca Carboni|1992
+Silvia lo sai|Luca Carboni|1987
+Acqua e sapone|Stadio|1983
+Destinazione paradiso|Gianluca Grignani|1995
+La forza della vita|Paolo Vallesi|1992
+Angelo|Francesco Renga|2005
+Mary|Gemelli DiVersi|2003
+Dedicato a te|Le Vibrazioni|2003
+Svegliarsi la mattina|Zero Assoluto|2006
+Due destini|Tiromancino|2001
+Vamos a la playa|Righeira|1983
+L'estate sta finendo|Righeira|1985
+Tropicana|Gruppo Italiano|1983
+Abbronzatissima|Edoardo Vianello|1963
+I Watussi|Edoardo Vianello|1963
+Il mondo|Jimmy Fontana|1965
+El diablo|Litfiba|1990
+La terra dei cachi|Elio e le Storie Tese|1996
+Fai rumore|Diodato|2020
+È la mia vita|Al Bano|1996
+Su di noi|Pupo|1980
+Gelato al cioccolato|Pupo|1979
+Tu mi rubi l'anima|Collage|1977
+Le ragazze|Neri per Caso|1995
+Non ti scordar mai di me|Giusy Ferreri|2008
+Sincerità|Arisa|2009
+Grande amore|Il Volo|2015
+Una vita in vacanza|Lo Stato Sociale|2018
+Bohemian Rhapsody|Queen|1975
+Don't Stop Me Now|Queen|1979
+I Will Survive|Gloria Gaynor|1978
+Sweet Caroline|Neil Diamond|1969
+Livin' on a Prayer|Bon Jovi|1986
+It's My Life|Bon Jovi|2000
+Total Eclipse of the Heart|Bonnie Tyler|1983
+Dancing Queen|ABBA|1976
+Mamma Mia|ABBA|1975
+Gimme! Gimme! Gimme!|ABBA|1979
+Wonderwall|Oasis|1995
+Don't Look Back in Anger|Oasis|1996
+I Wanna Dance with Somebody|Whitney Houston|1987
+I Will Always Love You|Whitney Houston|1992
+My Way|Frank Sinatra|1969
+New York, New York|Frank Sinatra|1980
+Hotel California|Eagles|1977
+Sweet Child o' Mine|Guns N' Roses|1988
+Like a Prayer|Madonna|1989
+Girls Just Want to Have Fun|Cyndi Lauper|1983
+Billie Jean|Michael Jackson|1983
+Africa|Toto|1982
+Take On Me|a-ha|1985
+Mr. Brightside|The Killers|2004
+Wannabe|Spice Girls|1996
+...Baby One More Time|Britney Spears|1998
+Toxic|Britney Spears|2004
+Hey Jude|The Beatles|1968
+Let It Be|The Beatles|1970
+Imagine|John Lennon|1971
+Hallelujah|Jeff Buckley|1994
+Respect|Aretha Franklin|1967
+The Best|Tina Turner|1989
+Purple Rain|Prince|1984
+Creep|Radiohead|1992
+Zombie|The Cranberries|1994
+Smells Like Teen Spirit|Nirvana|1991
+Rolling in the Deep|Adele|2010
+Someone Like You|Adele|2011
+Valerie|Amy Winehouse|2007
+Torn|Natalie Imbruglia|1997
+Losing My Religion|R.E.M.|1991
+Don't Speak|No Doubt|1996
+Livin' la Vida Loca|Ricky Martin|1999
+Wind of Change|Scorpions|1990
+Highway to Hell|AC/DC|1979
+Bad Romance|Lady Gaga|2009
+Rocket Man|Elton John|1972
+Careless Whisper|George Michael|1984
+Wake Me Up Before You Go-Go|Wham!|1984
+Eye of the Tiger|Survivor|1982
+Don't Stop Believin'|Journey|1981
+Summer of '69|Bryan Adams|1985
+Y.M.C.A.|Village People|1978
+We Are the Champions|Queen|1977
+Fly Me to the Moon|Frank Sinatra|1964
+Twist and Shout|The Beatles|1963
+I Want It That Way|Backstreet Boys|1999
+My Heart Will Go On|Céline Dion|1997
+Believe|Cher|1998
+Barbie Girl|Aqua|1997
+Blue (Da Ba Dee)|Eiffel 65|1998
+Every Breath You Take|The Police|1983
+Nothing Compares 2 U|Sinéad O'Connor|1990
+Uptown Funk|Mark Ronson ft. Bruno Mars|2014
+Shape of You|Ed Sheeran|2017
+Perfect|Ed Sheeran|2017
+Umbrella|Rihanna|2007
+Halo|Beyoncé|2008
+Viva la Vida|Coldplay|2008
+Yellow|Coldplay|2000
+Shake It Off|Taylor Swift|2014
+Flowers|Miley Cyrus|2023
+Can't Help Falling in Love|Elvis Presley|1961
+Stand by Me|Ben E. King|1961
+Unchained Melody|The Righteous Brothers|1965
+La Bamba|Ritchie Valens|1958
+Waka Waka (This Time for Africa)|Shakira|2010
+La vie en rose|Édith Piaf|1947
+Les Champs-Élysées|Joe Dassin|1969
+Felicità|Al Bano & Romina Power|1982
+Ci sarà|Al Bano & Romina Power|1984
+Sharazan|Al Bano & Romina Power|1981
+Parole parole|Mina & Alberto Lupo|1972
+Acqua e sale|Mina & Adriano Celentano|1998
+Vivo per lei|Andrea Bocelli & Giorgia|1995
+Con te partirò (Time to Say Goodbye)|Andrea Bocelli & Sarah Brightman|1996
+Fiumi di parole|Jalisse|1997
+Gli ostacoli del cuore|Elisa & Ligabue|2006
+Ti vorrei sollevare|Elisa & Giuliano Sangiorgi|2009
+Musica leggerissima|Colapesce & Dimartino|2021
+Non me lo so spiegare|Tiziano Ferro & Laura Pausini|2014
+Vita|Lucio Dalla & Gianni Morandi|1988
+Si può dare di più|Morandi, Ruggeri & Tozzi|1987
+Vattene amore|Amedeo Minghi & Mietta|1990
+Inevitabile|Giorgia & Eros Ramazzotti|2011
+Cose della vita|Eros Ramazzotti & Tina Turner|1997
+Ti lascerò|Anna Oxa & Fausto Leali|1989
+Miserere|Zucchero & Luciano Pavarotti|1992
+Senza una donna|Zucchero & Paul Young|1991
+Sarà perché ti amo|Ricchi e Poveri|1981
+Mamma Maria|Ricchi e Poveri|1982
+Non mi avete fatto niente|Ermal Meta & Fabrizio Moro|2018
+Brividi|Mahmood & Blanco|2022
+Mille|Fedez, Achille Lauro & Orietta Berti|2021
+La dolce vita|Fedez, Tananai & Mara Sattei|2022
+Roma-Bangkok|Baby K & Giusy Ferreri|2015
+Amore e capoeira|Takagi & Ketra, Giusy Ferreri & Sean Kingston|2018
+Pamplona|Fabri Fibra & Thegiornalisti|2017
+Margarita|Elodie & Marracash|2019
+Mambo salentino|Boomdabash & Alessandra Amoroso|2019
+Karaoke|Boomdabash & Alessandra Amoroso|2020
+Una volta ancora|Fred De Palma & Ana Mena|2018
+Gente di mare|Umberto Tozzi & Raf|1987
+Un'estate italiana|Gianna Nannini & Edoardo Bennato|1990
+Arriverà|Modà & Emma|2011
+Shallow|Lady Gaga & Bradley Cooper|2018
+Die With a Smile|Lady Gaga & Bruno Mars|2024
+Cheek to Cheek|Tony Bennett & Lady Gaga|2014
+Rain on Me|Lady Gaga & Ariana Grande|2020
+Telephone|Lady Gaga & Beyoncé|2010
+Islands in the Stream|Kenny Rogers & Dolly Parton|1983
+Don't Go Breaking My Heart|Elton John & Kiki Dee|1976
+Don't Let the Sun Go Down on Me|George Michael & Elton John|1991
+(I've Had) The Time of My Life|Bill Medley & Jennifer Warnes|1987
+Up Where We Belong|Joe Cocker & Jennifer Warnes|1982
+You're the One That I Want|John Travolta & Olivia Newton-John|1978
+Summer Nights|John Travolta & Olivia Newton-John|1978
+Endless Love|Lionel Richie & Diana Ross|1981
+I Got You Babe|Sonny & Cher|1965
+Ain't No Mountain High Enough|Marvin Gaye & Tammi Terrell|1967
+Something Stupid|Frank & Nancy Sinatra|1967
+Under Pressure|Queen & David Bowie|1981
+Dancing in the Street|David Bowie & Mick Jagger|1985
+Barcelona|Freddie Mercury & Montserrat Caballé|1987
+Don't You Want Me|The Human League|1981
+Lady Marmalade|Christina Aguilera, Lil' Kim, Mýa & P!nk|2001
+Beauty and the Beast|Céline Dion & Peabo Bryson|1991
+A Whole New World|Peabo Bryson & Regina Belle|1992
+The Prayer|Céline Dion & Andrea Bocelli|1998
+Tell Him|Barbra Streisand & Céline Dion|1997
+No More Tears (Enough Is Enough)|Barbra Streisand & Donna Summer|1979
+You Don't Bring Me Flowers|Barbra Streisand & Neil Diamond|1978
+I Finally Found Someone|Barbra Streisand & Bryan Adams|1996
+It's Only Love|Bryan Adams & Tina Turner|1985
+Fairytale of New York|The Pogues & Kirsty MacColl|1987
+Stop Draggin' My Heart Around|Stevie Nicks & Tom Petty|1981
+Don't Give Up|Peter Gabriel & Kate Bush|1986
+Where the Wild Roses Grow|Nick Cave & Kylie Minogue|1995
+Kids|Robbie Williams & Kylie Minogue|2000
+Especially for You|Kylie Minogue & Jason Donovan|1988
+The Boy Is Mine|Brandy & Monica|1998
+I Knew You Were Waiting (For Me)|Aretha Franklin & George Michael|1987
+Ebony and Ivory|Paul McCartney & Stevie Wonder|1982
+Say Say Say|Paul McCartney & Michael Jackson|1983
+Empire State of Mind|Jay-Z & Alicia Keys|2009
+Crazy in Love|Beyoncé & Jay-Z|2003
+Love the Way You Lie|Eminem & Rihanna|2010
+Beautiful Liar|Beyoncé & Shakira|2007
+Hips Don't Lie|Shakira & Wyclef Jean|2006
+La Tortura|Shakira & Alejandro Sanz|2005
+Despacito|Luis Fonsi & Daddy Yankee|2017
+Señorita|Shawn Mendes & Camila Cabello|2019
+Perfect Duet|Ed Sheeran & Beyoncé|2017
+Lucky|Jason Mraz & Colbie Caillat|2008
+Say Something|A Great Big World & Christina Aguilera|2013
+Moves Like Jagger|Maroon 5 & Christina Aguilera|2011
+Rewrite the Stars|Zac Efron & Zendaya|2017
+Love Is an Open Door|Kristen Bell & Santino Fontana (Frozen)|2013
+APT.|ROSÉ & Bruno Mars|2024
+Unforgettable|Nat King Cole & Natalie Cole|1991
+Jackson|Johnny Cash & June Carter|1967
+Nothing's Gonna Stop Us Now|Starship|1987
+Separate Lives|Phil Collins & Marilyn Martin|1985
+All'alba sorgerò|Frozen (Disney)|2013
+Facciamo un pupazzo insieme?|Frozen (Disney)|2013
+Nell'ignoto|Frozen II (Disney)|2019
+Hakuna Matata|Il Re Leone (Disney)|1994
+Il cerchio della vita|Il Re Leone (Disney)|1994
+In fondo al mar|La Sirenetta (Disney)|1989
+Parte del tuo mondo|La Sirenetta (Disney)|1989
+Il mondo è mio|Aladdin (Disney)|1992
+Un amico come me|Aladdin (Disney)|1992
+Stia con noi|La Bella e la Bestia (Disney)|1991
+La Bella e la Bestia|La Bella e la Bestia (Disney)|1991
+I colori del vento|Pocahontas (Disney)|1995
+Riflesso|Mulan (Disney)|1998
+Farò di te un uomo|Mulan (Disney)|1998
+Da zero a eroe|Hercules (Disney)|1997
+Due mondi|Tarzan (Disney)|1999
+Sarò con te|Tarzan (Disney)|1999
+Hai un amico in me|Toy Story (Disney Pixar)|1995
+Oltre l'orizzonte|Oceania (Disney)|2016
+Non c'è di che|Oceania (Disney)|2016
+Non si nomina Bruno|Encanto (Disney)|2021
+Ricordami|Coco (Disney Pixar)|2017
+Ho un sogno|Rapunzel (Disney)|2010
+Finalmente vedo la luce|Rapunzel (Disney)|2010
+Bibbidi-Bobbidi-Bu|Cenerentola (Disney)|1950
+I sogni son desideri|Cenerentola (Disney)|1950
+Ehi-ho!|Biancaneve e i sette nani (Disney)|1937
+Un giorno il mio principe verrà|Biancaneve e i sette nani (Disney)|1937
+Siamo siamesi|Lilli e il vagabondo (Disney)|1955
+Bella notte|Lilli e il vagabondo (Disney)|1955
+Lo stretto indispensabile|Il libro della giungla (Disney)|1967
+Voglio esser come te|Il libro della giungla (Disney)|1967
+Un poco di zucchero|Mary Poppins (Disney)|1964
+Supercalifragilistichespiralidoso|Mary Poppins (Disney)|1964
+Tutti quanti voglion fare jazz|Gli Aristogatti (Disney)|1970
+Volerai|Peter Pan (Disney)|1953
+44 gatti|Zecchino d'Oro|1968
+Volevo un gatto nero|Zecchino d'Oro|1969
+Il valzer del moscerino|Zecchino d'Oro|1968
+Popoff|Zecchino d'Oro|1969
+Il caffè della Peppina|Zecchino d'Oro|1971
+Fammi crescere i denti davanti|Zecchino d'Oro|1969
+Il coccodrillo come fa|Zecchino d'Oro|1993
+Le tagliatelle di nonna Pina|Zecchino d'Oro|2003
+Il pulcino pio|Il Pulcino Pio|2012
+Lettera a Pinocchio|Johnny Dorelli|1959
+Ci vuole un fiore|Sergio Endrigo|1974
+Viva la pappa col pomodoro|Rita Pavone|1965
+Il ballo del qua qua|Romina Power|1981
+Furia cavallo del West|Mal|1977
+Il gatto e la volpe|Edoardo Bennato|1977
+Alla fiera dell'est|Angelo Branduardi|1976
+Gioca jouer|Claudio Cecchetto|1981
+Ufo Robot|Actarus|1978
+Heidi|Elisabetta Viviani|1978
+Capitan Harlock|La Banda dei Bucanieri|1979
+Lady Oscar|I Cavalieri del Re|1982
+Occhi di gatto|Cristina D'Avena|1985
+Kiss Me Licia|Cristina D'Avena|1985
+Pollon, Pollon combinaguai|Cristina D'Avena|1984
+Mila e Shiro, due cuori nella pallavolo|Cristina D'Avena|1986
+Sailor Moon|Cristina D'Avena|1995
+Holly e Benji, due fuoriclasse|Paolo Picutti|1986
+Pokémon|Giorgio Vanni|2000
+Siamo una squadra fortissimi|Checco Zalone|2006
+Baby Shark|Pinkfong|2016
+Happy|Pharrell Williams|2013
+Yellow Submarine|The Beatles|1966
+Vorrei incontrarti fra cent'anni|Ron & Tosca|1996
+L'amore si odia|Noemi & Fiorella Mannoia|2009
+Sotto questo sole|Francesco Baccini & Ladri di Biciclette|1990
+Tropicana|Boomdabash & Annalisa|2023

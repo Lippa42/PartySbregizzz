@@ -1,0 +1,23 @@
+{
+  "name": "karasbregizz",
+  "productName": "KaraSbregizz",
+  "version": "1.0.0-rc4",
+  "description": "Karaoke automatico: voce separata, testo parola per parola, sfondi a ritmo",
+  "main": "main.js",
+  "author": "Marco",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "node build/pack-win.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.0",
+    "electron": "45.4.1",
+    "pe-library": "^2.0.3",
+    "resedit": "^2.0.3"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^5.3.0"
+  }
+}

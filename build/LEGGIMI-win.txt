@@ -1,0 +1,8 @@
+KaraSbregizz 1.0.0-rc4
+
+1. Estrai tutta la cartella dove vuoi (es. Documenti o Desktop).
+2. Avvia KaraSbregizz.exe.
+3. Al primo avvio premi "Installa": scarica una volta sola i componenti (5-15 minuti).
+
+Se Windows mostra "PC protetto da Windows": Ulteriori informazioni -> Esegui comunque
+(l'app non e' firmata digitalmente).

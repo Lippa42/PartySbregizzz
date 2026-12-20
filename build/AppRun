@@ -1,0 +1,4 @@
+#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+export PIPEWIRE_LATENCY="${PIPEWIRE_LATENCY:-128/48000}"
+exec "$HERE/usr/lib/karasbregizz/karasbregizz" --no-sandbox "$@"

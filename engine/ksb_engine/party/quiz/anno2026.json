@@ -1,0 +1,438 @@
+{
+"id": "anno2026",
+"name": "L'anno che se ne va (2026)",
+"icon": "🗓️",
+"order": 19,
+"questions": [
+[
+"Chi ha vinto i Mondiali di calcio 2026?",
+[
+"Spagna",
+"Argentina",
+"Francia",
+"Inghilterra"
+],
+1
+],
+[
+"Chi ha segnato il gol decisivo nella finale dei Mondiali 2026?",
+[
+"Ferran Torres",
+"Lamine Yamal",
+"Rodri",
+"Lionel Messi"
+],
+3
+],
+[
+"Come è finita la finale dei Mondiali 2026 tra Spagna e Argentina?",
+[
+"1-0 dopo i supplementari",
+"2-1 nei 90 minuti",
+"Ai rigori dopo lo 0-0",
+"3-0 per la Spagna"
+],
+2
+],
+[
+"In quale stadio si è giocata la finale dei Mondiali 2026?",
+[
+"MetLife Stadium (New York/New Jersey)",
+"Stadio Azteca (Città del Messico)",
+"SoFi Stadium (Los Angeles)",
+"BMO Field (Toronto)"
+],
+2
+],
+[
+"Chi è stato eletto miglior giocatore dei Mondiali 2026?",
+[
+"Rodri",
+"Lionel Messi",
+"Lamine Yamal",
+"Kylian Mbappé"
+],
+3
+],
+[
+"Chi ha vinto il Festival di Sanremo 2026?",
+[
+"Sal Da Vinci",
+"Sayf",
+"Arisa",
+"Ditonellapiaga"
+],
+1
+],
+[
+"Qual è la canzone che ha vinto Sanremo 2026?",
+[
+"Per sempre sì",
+"Tu mi piaci tanto",
+"Che fastidio!",
+"Ossessione"
+],
+1
+],
+[
+"Chi è arrivato secondo a Sanremo 2026?",
+[
+"Sayf",
+"Arisa",
+"Fedez & Masini",
+"Levante"
+],
+2
+],
+[
+"Chi era il conduttore e direttore artistico di Sanremo 2026?",
+[
+"Carlo Conti",
+"Amadeus",
+"Stefano De Martino",
+"Gianni Morandi"
+],
+1
+],
+[
+"Chi è stato annunciato come prossimo direttore artistico di Sanremo?",
+[
+"Stefano De Martino",
+"Amadeus",
+"Alessandro Cattelan",
+"Paola Cortellesi"
+],
+2
+],
+[
+"«Ossessione», hit nata a Sanremo 2026, è di…",
+[
+"Samurai Jay",
+"Sayf",
+"Geolier",
+"Olly"
+],
+2
+],
+[
+"In quale città si è svolto l'Eurovision 2026?",
+[
+"Vienna",
+"Basilea",
+"Londra",
+"Stoccolma"
+],
+1
+],
+[
+"Quale paese ha vinto l'Eurovision 2026 (per la prima volta nella sua storia)?",
+[
+"Bulgaria",
+"Israele",
+"Finlandia",
+"Italia"
+],
+2
+],
+[
+"Come si chiamava la canzone vincitrice dell'Eurovision 2026?",
+[
+"Bangaranga",
+"Tattoo",
+"Euphoria",
+"Zitti e buoni"
+],
+2
+],
+[
+"In che posizione è arrivato Sal Da Vinci all'Eurovision 2026?",
+[
+"Quinto",
+"Primo",
+"Decimo",
+"Secondo"
+],
+2
+],
+[
+"Dove si sono svolte le Olimpiadi invernali 2026?",
+[
+"Milano-Cortina",
+"Torino",
+"Sapporo",
+"Innsbruck"
+],
+1
+],
+[
+"Quante medaglie ha vinto l'Italia alle Olimpiadi di Milano-Cortina?",
+[
+"30",
+"20",
+"17",
+"25"
+],
+2
+],
+[
+"Quanti ori ha vinto l'Italia a Milano-Cortina 2026?",
+[
+"10",
+"7",
+"5",
+"13"
+],
+2
+],
+[
+"Quale nazione è arrivata prima nel medagliere di Milano-Cortina?",
+[
+"Norvegia",
+"Italia",
+"Stati Uniti",
+"Germania"
+],
+2
+],
+[
+"Chi è il campione del mondo di Formula 1 2026?",
+[
+"Kimi Antonelli",
+"Max Verstappen",
+"Lando Norris",
+"Charles Leclerc"
+],
+1
+],
+[
+"Con quale scuderia Kimi Antonelli ha vinto il Mondiale 2026?",
+[
+"Mercedes",
+"Ferrari",
+"McLaren",
+"Red Bull"
+],
+1
+],
+[
+"In quale Gran Premio Antonelli si è laureato campione del mondo?",
+[
+"Messico",
+"Monza",
+"Abu Dhabi",
+"Las Vegas"
+],
+3
+],
+[
+"Chi ha vinto lo scudetto 2025/26?",
+[
+"Inter",
+"Napoli",
+"Juventus",
+"Milan"
+],
+1
+],
+[
+"Chi allenava l'Inter campione d'Italia 2025/26?",
+[
+"Cristian Chivu",
+"Simone Inzaghi",
+"Antonio Conte",
+"Massimiliano Allegri"
+],
+2
+],
+[
+"Chi ha vinto la Champions League 2026?",
+[
+"Paris Saint-Germain",
+"Arsenal",
+"Inter",
+"Real Madrid"
+],
+1
+],
+[
+"In quale città si è giocata la finale di Champions League 2026?",
+[
+"Budapest",
+"Monaco di Baviera",
+"Londra",
+"Istanbul"
+],
+3
+],
+[
+"Chi ha vinto il Pallone d'Oro 2026?",
+[
+"Harry Kane",
+"Kylian Mbappé",
+"Lamine Yamal",
+"Rodri"
+],
+2
+],
+[
+"Chi ha vinto Wimbledon 2026 (maschile)?",
+[
+"Jannik Sinner",
+"Carlos Alcaraz",
+"Alexander Zverev",
+"Novak Djokovic"
+],
+1
+],
+[
+"Chi ha battuto Sinner nella finale di Wimbledon 2026?",
+[
+"Alexander Zverev",
+"Carlos Alcaraz",
+"Novak Djokovic",
+"Taylor Fritz"
+],
+2
+],
+[
+"Chi ha vinto il Giro d'Italia 2026?",
+[
+"Jonas Vingegaard",
+"Tadej Pogačar",
+"Giulio Ciccone",
+"Simon Yates"
+],
+2
+],
+[
+"Da quale paese è partito il Giro d'Italia 2026?",
+[
+"Bulgaria",
+"Albania",
+"Ungheria",
+"Olanda"
+],
+3
+],
+[
+"Chi ha vinto il Tour de France 2026, il suo quinto?",
+[
+"Tadej Pogačar",
+"Remco Evenepoel",
+"Jonas Vingegaard",
+"Isaac Del Toro"
+],
+1
+],
+[
+"Quale film ha vinto l'Oscar 2026 come miglior film?",
+[
+"Una battaglia dopo l'altra",
+"I peccatori",
+"Marty Supreme",
+"Hamnet"
+],
+2
+],
+[
+"Chi ha vinto l'Oscar 2026 come miglior attore protagonista?",
+[
+"Michael B. Jordan",
+"Timothée Chalamet",
+"Leonardo DiCaprio",
+"Ethan Hawke"
+],
+3
+],
+[
+"La canzone «Golden», premio Oscar 2026, viene da quale film?",
+[
+"KPop Demon Hunters",
+"Wicked",
+"Elio",
+"Zootropolis 2"
+],
+2
+],
+[
+"Quale film di Checco Zalone è diventato il più visto di sempre in Italia?",
+[
+"Buen Camino",
+"Quo vado?",
+"Tolo Tolo",
+"Sole a catinelle"
+],
+1
+],
+[
+"Chi si è esibito all'intervallo del Super Bowl 2026?",
+[
+"Bad Bunny",
+"Taylor Swift",
+"Kendrick Lamar",
+"Beyoncé"
+],
+1
+],
+[
+"Chi ha vinto il Super Bowl 2026?",
+[
+"Seattle Seahawks",
+"New England Patriots",
+"Kansas City Chiefs",
+"Philadelphia Eagles"
+],
+3
+],
+[
+"Di chi è «La testa gira», tra le più ascoltate dell'estate 2026?",
+[
+"Fred De Palma con Anitta ed Emis Killa",
+"Annalisa",
+"Pinguini Tattici Nucleari",
+"Gaia"
+],
+2
+],
+[
+"«Al mio paese», successo dell'estate 2026, è cantata da…",
+[
+"Serena Brancale, Levante e Delia",
+"Annalisa, Elodie e Gaia",
+"Emma e Alessandra Amoroso",
+"Giorgia ed Elisa"
+],
+2
+],
+[
+"Come si chiama la canzone dell'estate 2026 dei Pinguini Tattici Nucleari?",
+[
+"Sorry Scusa Lo Siento",
+"Ringo Starr",
+"Pastello bianco",
+"Rubami la notte"
+],
+2
+],
+[
+"Con il Giro 2026 Vingegaard ha vinto tutti e tre i grandi giri. Di che paese è?",
+[
+"Danimarca",
+"Norvegia",
+"Olanda",
+"Belgio"
+],
+2
+],
+[
+"Chi ha vinto il Grammy 2026 per l'album dell'anno?",
+[
+"Bad Bunny",
+"Taylor Swift",
+"Sabrina Carpenter",
+"Kendrick Lamar"
+],
+3
+]
+]
+}

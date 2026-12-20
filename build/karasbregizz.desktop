@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=KaraSbregizz
+Comment=Karaoke automatico e giochi per la festa
+Exec=karasbregizz %U
+Icon=karasbregizz
+Categories=AudioVideo;Audio;
+Terminal=false
