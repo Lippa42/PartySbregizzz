@@ -38,8 +38,8 @@ alla versione installata. Electron e i componenti Python restano quelli installa
 
 Per pubblicare un aggiornamento:
 1. alza la versione in `app/package.json`, `engine/ksb_engine/__init__.py` e nell'etichetta di `app/renderer/index.html`;
-2. crea il tag `vX.Y.Z-rcN` e fai push di tag e ramo;
-3. aggiorna `versione.json` (`version`, `tag`, `note`; `min_shell` solo se serve reinstallare l'app).
+2. fai il commit e il push del codice;
+3. aggiorna `versione.json`: `version`, `ref` (l'hash di quel commit, oppure un tag), `note`; `min_shell` solo se serve reinstallare l'app. Poi commit e push.
 
 La repo deve restare pubblica: l'app la legge senza password.
 

@@ -39,7 +39,8 @@ class Updater {
     if (!r.ok) throw new Error(r.status === 404 ? 'Non trovo la repo degli aggiornamenti (è privata?)' : `GitHub ha risposto ${r.status}`);
     const v = await r.json();
     const s = this.state();
-    return { ...this.info(), latest: v.version, tag: v.tag || `v${v.version}`, note: v.note || '',
+    // "ref": il commit (o tag, o ramo) da scaricare
+    return { ...this.info(), latest: v.version, tag: v.ref || v.tag || `v${v.version}`, note: v.note || '',
       available: newer(v.version, this.current) && !(s && s.bad && s.version === v.version),
       reinstall: !!(v.min_shell && newer(v.min_shell, this.builtin)) };
   }
@@ -107,7 +108,7 @@ class Updater {
     fs.mkdirSync(this.dir, { recursive: true });
     const zip = path.join(this.dir, '_scarica.zip');
     try {
-      await this.download(`https://codeload.github.com/${REPO}/zip/refs/tags/${encodeURIComponent(tag)}`, zip,
+      await this.download(`https://codeload.github.com/${REPO}/zip/${encodeURIComponent(tag)}`, zip,
         (f, got) => prog?.(0.8 * f, `Scarico… ${(got / 1048576).toFixed(1)} MB`));
       return await this.install(zip, prog);
     } finally {
