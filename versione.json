@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc5",
+  "version": "1.0.0-rc6",
   "min_shell": "1.0.0-rc5",
-  "note": "PartySbregizz: aggiornamenti dall'app, colonna sonora dei giochi, classifica modificabile, scaletta dell'intervallo",
-  "ref": "e147acb111b6e39c2e7c33c2bbf03dfa0e582efc"
+  "note": "Con una cornice le foto e i video si vedono sempre interi",
+  "ref": "e40db54dc2c97ea258aea233268da9dd9ff94184"
 }
