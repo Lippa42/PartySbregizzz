@@ -2,7 +2,7 @@
 
 Karaoke automatico per feste in casa (uso personale): separa voce e base, sincronizza il testo parola per parola, sfondi a ritmo, modalità festa con telefoni degli ospiti, regia dal telefono, TV e giochi.
 
-Versione attuale: **1.0.0-rc5**
+Versione attuale: **1.0.0-rc6**
 
 ## Struttura
 

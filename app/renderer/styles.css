@@ -928,3 +928,18 @@ body.lowfx .tb-bigball.roll,body.lowfx .tb-board i.last{animation:none}
 .st-lyr.sync .ctx.done { opacity: .6; }
 .st-lyr.sync .now { opacity: 1; transform: scale(1.04); color: #fff; text-shadow: 0 0 2vh rgba(255, 79, 216, .55); }
 .tb-won div{background:#0009;border-radius:1.2vh;padding:.4vh 1.2vh;display:inline-block}
+
+/* ---- con una cornice: foto e video interi, dentro la zona libera della cornice;
+   intorno la stessa foto sfocata, cosi' non restano bande nere */
+.sc-fit { display: none; }
+.framed .sc-fit { display: block; position: absolute; inset: var(--fr-t) var(--fr-r) var(--fr-b) var(--fr-l);
+  background: center / contain no-repeat; animation: scIn 0.9s ease both; filter: drop-shadow(0 1.2vh 2.4vh rgba(0,0,0,.55)); }
+.framed .sc-bg:not(.none) { filter: blur(30px) brightness(.5) saturate(1.2); transform: scale(1.08); }
+.sc-bg, .sc-video, .cl-v, .cl-pic { transition: inset .6s ease, top .6s ease, left .6s ease, width .6s ease, height .6s ease; }
+.framed .cl-pic { inset: var(--fr-t) var(--fr-r) var(--fr-b) var(--fr-l); background-size: contain !important;
+  --s0: 1 !important; --s1: 1.04 !important; --x0: 0 !important; --x1: 0 !important; --y0: 0 !important; --y1: 0 !important; filter: drop-shadow(0 1.2vh 2.4vh rgba(0,0,0,.55)); }
+.framed .sc-video, .framed .cl-v { top: var(--fr-t); left: var(--fr-l); bottom: auto; right: auto;
+  width: calc(100% - var(--fr-l) - var(--fr-r)); height: calc(100% - var(--fr-t) - var(--fr-b)); object-fit: contain; background: transparent; }
+.framed .cl-host, .framed .cl-box { background: #111; }
+body.lowfx .framed .sc-bg:not(.none) { filter: brightness(.35); transform: none; }
+body.lowfx .framed .sc-fit, body.lowfx .framed .cl-pic { filter: none; }

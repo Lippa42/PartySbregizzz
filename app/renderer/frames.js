@@ -63,6 +63,7 @@ function holly(x, y, s = 1, flip = false) {
 
 const THEMES = {
   natale: {
+    safe: [21, 11, 9, 11],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'snow',
     label: '🎄 Natale', font: '#fff', band: '#b3202a', ribbon: true,
     draw(r) {
@@ -83,6 +84,7 @@ const THEMES = {
     },
   },
   capodanno: {
+    safe: [8, 8, 8, 8],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'fireworks',
     label: '🥂 Capodanno', font: '#ffe082', band: '#111318',
     draw(r) {
@@ -97,6 +99,7 @@ const THEMES = {
     },
   },
   compleanno: {
+    safe: [12, 11, 6, 11],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'confetti',
     label: '🎂 Compleanno', font: '#fff', band: '#7b3fa0',
     draw(r) {
@@ -116,6 +119,7 @@ const THEMES = {
     },
   },
   halloween: {
+    safe: [12, 8, 8, 8],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'embers',
     label: '🎃 Halloween', font: '#ffb74d', band: '#2b1638',
     draw(r) {
@@ -127,6 +131,7 @@ const THEMES = {
     },
   },
   carnevale: {
+    safe: [17, 4, 17, 4],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'confetti',
     label: '🎭 Carnevale', font: '#fff', band: '#1a237e',
     draw(r) {
@@ -141,6 +146,7 @@ const THEMES = {
     },
   },
   sanvalentino: {
+    safe: [9, 7, 7, 7],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'hearts',
     label: '💘 San Valentino', font: '#fff', band: '#ad1457',
     draw(r) {
@@ -151,6 +157,7 @@ const THEMES = {
     },
   },
   pasqua: {
+    safe: [4, 10, 13, 10],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'petals',
     label: '🐣 Pasqua', font: '#5d4037', band: '#fff3e0',
     draw(r) {
@@ -163,6 +170,7 @@ const THEMES = {
     },
   },
   laurea: {
+    safe: [8, 4, 4, 4],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'confetti',
     label: '🎓 Laurea', font: '#fff', band: '#b71c1c',
     draw(r) {
@@ -173,6 +181,7 @@ const THEMES = {
     },
   },
   matrimonio: {
+    safe: [7, 4, 4, 4],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'petals',
     label: '💍 Matrimonio', font: '#5d4a1f', band: '#fffaf0',
     draw() {
@@ -182,6 +191,7 @@ const THEMES = {
     },
   },
   bimbi: {
+    safe: [10, 10, 4, 10],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'bubbles',
     label: '🧸 Bimbi', font: '#3949ab', band: '#e3f2fd',
     draw(r) {
@@ -193,6 +203,7 @@ const THEMES = {
     },
   },
   estate: {
+    safe: [4, 18, 7, 18],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'bubbles',
     label: '🏖️ Estate', font: '#fff', band: '#0277bd',
     draw() {
@@ -203,6 +214,7 @@ const THEMES = {
     },
   },
   neon: {
+    safe: [5, 4, 5, 4],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'sparkle',
     label: '💡 Neon anni \'80', font: '#ff4fd8', band: '#0a0614', neon: true,
     draw() {
@@ -212,6 +224,7 @@ const THEMES = {
     },
   },
   polaroid: {
+    safe: [3.5, 4, 22, 4],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: '',
     label: '📷 Polaroid', font: '#333', band: 'transparent', polaroid: true,
     draw() {
@@ -219,6 +232,7 @@ const THEMES = {
     },
   },
   cinema: {
+    safe: [10, 2, 10, 2],          // zona libera per le foto: alto, destra, basso, sinistra (% dello schermo)
     fx: 'sparkle',
     label: '🎬 Cinema', font: '#ffd54f', band: '#000',
     draw() {
@@ -351,6 +365,7 @@ export class FrameOverlay {
     if (key === this.key) return;
     this.key = key;
     if (this.fx) { this.fx.dispose(); this.fx = null; }
+    this.fit(t, text);
     if (!t) { this.el.innerHTML = ''; this.el.classList.remove('on'); return; }
     const r = rnd(theme.length * 7919 + 13);
     let caption = '';
@@ -370,5 +385,17 @@ export class FrameOverlay {
     // la cornice entra con una piccola animazione, ogni volta che si cambia tema o frase
     this.el.classList.remove('on', 'in'); void this.el.offsetWidth; this.el.classList.add('on', 'in');
   }
-  dispose() { if (this.fx) this.fx.dispose(); this.el.remove(); }
+  /** foto e video si rimpiccioliscono dentro la cornice: si vedono sempre per intero */
+  fit(t, text) {
+    const host = this.el.parentElement;
+    if (!host) return;
+    host.classList.toggle('framed', !!t);
+    if (!t) return;
+    const [top, right, bottom, left] = t.safe || [8, 6, 8, 6];
+    // con la frase, sotto resta lo spazio per la fascia (la polaroid ce l'ha gia')
+    const b = String(text || '').trim() && !t.polaroid ? Math.max(bottom, 19) : bottom;
+    host.style.setProperty('--fr-t', `${top}%`); host.style.setProperty('--fr-r', `${right}%`);
+    host.style.setProperty('--fr-b', `${b}%`); host.style.setProperty('--fr-l', `${left}%`);
+  }
+  dispose() { if (this.fx) this.fx.dispose(); this.el.parentElement?.classList.remove('framed'); this.el.remove(); }
 }

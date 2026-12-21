@@ -146,6 +146,7 @@ export class Stage {
     const url = sc.bg ? this.api.media(`/party/media/${sc.bg}/file`) : '';
     const key = 'sfondo|' + sc.bg;
     if (this.set(`<div class="sc-bg ${url ? '' : 'none'}"${url ? ` style="background-image:url('${url}')"` : ''}></div>
+      ${url ? `<div class="sc-fit" style="background-image:url('${url}')"></div>` : ''}
       <canvas class="sc-fx"></canvas><div class="sc-cap"></div>`, key)) {
       this._particlesOff();
       this.fx = new Particles(this.el.querySelector('.sc-fx'));
