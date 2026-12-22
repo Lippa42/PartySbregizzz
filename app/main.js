@@ -31,10 +31,11 @@ if (portable) {
   }
 }
 const portData = portable ? path.resolve(exeDir, (portCfg.dati || 'dati').replace(/\\/g, path.sep)) : null;
+// l'app si chiama PartySbregizz, ma impostazioni, componenti e dati restano nella cartella di sempre
+// (va fatto PRIMA di calcolare le cartelle: altrimenti su Mac e Linux i componenti finiscono in una cartella nuova)
+if (!portable) app.setPath('userData', path.join(app.getPath('appData'), APP));
 const defaultLocal = isWin ? path.join(process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'), APP)
   : path.join(app.getPath('userData'), 'local');
-// l'app si chiama PartySbregizz, ma impostazioni e dati restano nella cartella di sempre
-if (!portable) app.setPath('userData', path.join(app.getPath('appData'), APP));
 const localData = portable && portCfg.runtime !== 'locale' ? portData : defaultLocal;
 if (portable) {
   app.setPath('userData', path.join(portData, 'app'));

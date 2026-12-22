@@ -1234,7 +1234,9 @@ function showAudioStatus(st) {
   const apis = o.out_api ? ` · <span class="muted">${o.in_api ? esc(o.in_api) + ' → ' : ''}${esc(o.out_api)}</span>` : '';
   const slow = /MME|DirectSound/.test(o.out_api || '') || (o.out_api === 'WASAPI' && st.output_latency > 0.04) ? ' <span class="muted">· uscita in modalità lenta di Windows: premi «Ottimizza»</span>' : '';
   const music = o.split ? ` · musica: ${o.music_api ? esc(o.music_api) : ''} ${st.music_latency ? Math.round(st.music_latency * 1000) + ' ms' : ''}` : '';
-  $('#aud-status').innerHTML = `Ritardo voce <b>${Math.round(v)} ms</b> (${verdict}) · uscita ${ms(st.output_latency)} · ingresso ${ms(st.input_latency)}${apis}${o.split ? '' : extra}${slow}${music}`;
+  // diagnostica: buffer, vuoti dell'audio e saturazioni (servono a capire suoni "rotti" o che vanno e vengono)
+  const diag = ` · buffer ${Math.round(st.blocksize || 0)} a ${Math.round((st.samplerate || 0) / 100) / 10} kHz · <span class="${st.xruns ? 'warn-t' : ''}">vuoti ${st.xruns || 0}</span> · <span class="${st.clips ? 'warn-t' : ''}">saturazioni ${st.clips || 0}</span>${st.headroom_db ? ` · brano abbassato di ${-st.headroom_db} dB` : ''}`;
+  $('#aud-status').innerHTML = `Ritardo voce <b>${Math.round(v)} ms</b> (${verdict}) · uscita ${ms(st.output_latency)} · ingresso ${ms(st.input_latency)}${apis}${o.split ? '' : extra}${slow}${music}${diag}`;
 }
 
 const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
@@ -1373,6 +1375,7 @@ setInterval(async () => {
     return;
   }
   const prev = audioWatch.xr; audioWatch.xr = st.xruns;
+  if (typeof autoAudio !== 'undefined' && autoAudio) return;      // i vuoti li gestisce AutoAudio, fra una canzone e l'altra
   if (prev == null || st.xruns - prev < 4) return;
   const now = Date.now();
   if (now - audioWatch.t < 8000) return;             // una correzione alla volta

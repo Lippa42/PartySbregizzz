@@ -23,8 +23,8 @@ from collections import deque
 import numpy as np
 
 # indici dell'array di stato condiviso
-S_POS, S_SR, S_PLAYING, S_OUT_LAT, S_IN_LAT, S_MIC_LVL, S_MIC_ON, S_XRUNS, S_ENDED, S_LOADED, S_BLOCK, S_FX_LAT, S_STAMP, S_DUR, S_MUSIC_LAT, S_MIC_SIL, S_IN_BEAT, S_MIC_HEARD, S_DSP_LOAD, S_FX_LIGHT = range(20)
-STATE_LEN = 20
+S_POS, S_SR, S_PLAYING, S_OUT_LAT, S_IN_LAT, S_MIC_LVL, S_MIC_ON, S_XRUNS, S_ENDED, S_LOADED, S_BLOCK, S_FX_LAT, S_STAMP, S_DUR, S_MUSIC_LAT, S_MIC_SIL, S_IN_BEAT, S_MIC_HEARD, S_DSP_LOAD, S_FX_LIGHT, S_CLIPS, S_HEADROOM = range(22)
+STATE_LEN = 22
 
 log = logging.getLogger("ksb.audio")
 
@@ -386,6 +386,8 @@ class _AudioWorker:
                     st[S_FX_LIGHT] = 1
         else:
             st[S_MIC_LVL] = 0.0
+        if float(np.abs(out).max()) > 1.0:
+            st[S_CLIPS] += 1
         np.clip(out, -1.0, 1.0, out=out)
         st[S_PLAYING] = 1 if self.playing else 0
         st[S_STAMP] = time.perf_counter()
@@ -449,6 +451,8 @@ class _AudioWorker:
                 st[S_POS] = self.pos
                 st[S_PLAYING] = 1 if self.playing else 0
             out *= self.g_master
+            if float(np.abs(out).max()) > 1.0:
+                st[S_CLIPS] += 1
             np.clip(out, -1.0, 1.0, out=out)
             self._write(outdata, out)
 
@@ -496,6 +500,14 @@ class _AudioWorker:
         inst = self._decode(inst_path)
         voc = self._decode(voc_path)
         n = min(len(inst), len(voc))
+        # le basi separate (e la decodifica Opus) possono superare il massimo: si abbassa tutto il brano
+        # quanto basta perche' base + voce guida piena non vengano mai tagliate (guadagno fisso, niente
+        # compressione che "pompa")
+        pk = float(np.abs(inst[:n] + voc[:n]).max()) if n else 1.0
+        g = 0.97 / pk if pk > 0.97 else 1.0
+        if g < 1.0:
+            inst *= g
+            voc *= g
         with self.lock:
             self.inst, self.voc = inst[:n], voc[:n]
             self._loaded_sr = self.sr
@@ -503,6 +515,7 @@ class _AudioWorker:
             self.playing = bool(play)
             st = self.state
             st[S_LOADED], st[S_ENDED], st[S_POS], st[S_DUR] = 1, 0, self.pos, n / self.sr
+            st[S_HEADROOM] = 20 * np.log10(g)
         return {"duration": n / self.sr}
 
     def _reload(self):
@@ -805,6 +818,7 @@ class AudioController:
             "dsp_load": round(float(s[S_DSP_LOAD]), 3), "fx_light": bool(s[S_FX_LIGHT]),
             "input_age": (time.monotonic() - s[S_IN_BEAT]) if s[S_IN_BEAT] > 0 else None,
             "blocksize": s[S_BLOCK], "mic_level": s[S_MIC_LVL], "mic_on": bool(s[S_MIC_ON]),
+            "clips": int(s[S_CLIPS]), "headroom_db": round(float(s[S_HEADROOM]), 1),
             "xruns": int(s[S_XRUNS]), "voice_latency_ms": round((s[S_OUT_LAT] + s[S_IN_LAT] + s[S_FX_LAT]
                                                                  + (s[S_BLOCK] / sr if not self.config.get("input") == self.config.get("output") else 0)) * 1000, 1),
             "config": self.config,

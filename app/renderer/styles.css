@@ -943,3 +943,4 @@ body.lowfx .tb-bigball.roll,body.lowfx .tb-board i.last{animation:none}
 .framed .cl-host, .framed .cl-box { background: #111; }
 body.lowfx .framed .sc-bg:not(.none) { filter: brightness(.35); transform: none; }
 body.lowfx .framed .sc-fit, body.lowfx .framed .cl-pic { filter: none; }
+.warn-t { color: var(--warn, #ffb74d); font-weight: 600; }
