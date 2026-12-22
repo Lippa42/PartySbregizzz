@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc6",
+  "version": "1.0.0-rc7",
   "min_shell": "1.0.0-rc5",
-  "note": "Con una cornice le foto e i video si vedono sempre interi",
-  "ref": "e40db54dc2c97ea258aea233268da9dd9ff94184"
+  "note": "Audio del karaoke più pulito sul Mac, diagnostica audio",
+  "ref": "1dafae7bdfe56b9d4416c93067c09138c6e2ca01"
 }
