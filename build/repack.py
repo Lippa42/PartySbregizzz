@@ -130,6 +130,30 @@ def mac(base_zip: Path, asar: Path, out_dir: Path, work: Path, ver: str, rcodesi
     pl = app / "Contents" / "Info.plist"
     t = pl.read_text()
     t = t.replace(old, asar_hash(asar))
+    # Electron cerca i programmi di supporto come "<CFBundleName> Helper*.app": se cambia il nome
+    # dell'app vanno rinominati anche loro (altrimenti l'app si chiude subito all'avvio)
+    prev = re.search(r"<key>CFBundleName</key>\s*<string>([^<]*)</string>", t).group(1)
+    fw = app / "Contents" / "Frameworks"
+    if prev != NAME:
+        for h in sorted(fw.glob(f"{prev} Helper*.app")):
+            suffix = h.name[len(prev):-len(".app")]                 # " Helper", " Helper (GPU)", ...
+            exe = h / "Contents" / "MacOS" / f"{prev}{suffix}"
+            if exe.exists():
+                exe.rename(exe.with_name(f"{NAME}{suffix}"))
+            hp = h / "Contents" / "Info.plist"
+            ht = hp.read_text().replace(f"{prev} Helper", f"{NAME} Helper")
+            ht = re.sub(r"(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)", rf"\g<1>{NAME}{suffix}\g<2>", ht)
+            hp.write_text(ht)
+            h.rename(fw / f"{NAME}{suffix}.app")
+        # anche l'eseguibile principale
+        m = re.search(r"(<key>CFBundleExecutable</key>\s*<string>)([^<]*)(</string>)", t)
+        main_exe = app / "Contents" / "MacOS" / m.group(2)
+        if main_exe.exists() and m.group(2) != NAME:
+            main_exe.rename(main_exe.with_name(NAME))
+            t = t[:m.start(2)] + NAME + t[m.end(2):]
+    missing = [p.name for p in fw.glob("* Helper*.app") if not p.name.startswith(f"{NAME} Helper")]
+    if missing:
+        sys.exit(f"Programmi di supporto col nome sbagliato: {missing}")
     for k in ("CFBundleName", "CFBundleDisplayName"):
         t = re.sub(rf"(<key>{k}</key>\s*<string>)[^<]*(</string>)", rf"\g<1>{NAME}\g<2>", t)
     t = re.sub(r"(<key>CFBundleShortVersionString</key>\s*<string>)[^<]*(</string>)", rf"\g<1>{ver}\g<2>", t)
