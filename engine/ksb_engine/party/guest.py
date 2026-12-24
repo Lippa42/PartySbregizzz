@@ -239,8 +239,8 @@ def create_guest_app(service: "PartyService") -> FastAPI:
         me = party.players.get(c.pid) if c.pid else None
         if c.role != "regia" and not (me and me.status == "approved"):
             return JSONResponse({"error": "Aspetta che la regia ti faccia entrare"}, status_code=403)
-        if me and sum(1 for x in party.media.pending() if x.get("by") == me.nick) >= 5:
-            return JSONResponse({"error": "Hai già 5 foto in attesa: aspetta la regia"}, status_code=429)
+        if me and sum(1 for x in party.media.pending() if x.get("by") == me.nick) >= 20:
+            return JSONResponse({"error": "Hai già 20 foto in attesa: aspetta che la regia le guardi"}, status_code=429)
         from urllib.parse import unquote
         from .media import MAX_BYTES as MB, kind_of
         name = unquote(request.headers.get("x-name") or "")[:120] or "foto.jpg"

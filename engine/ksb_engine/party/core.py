@@ -108,7 +108,7 @@ class Party:
         self.conns: set[Conn] = set()
         self.dirty = True
         self.settings = {"max_songs": 2, "quiz_timer": 20, "quiz_count": 10, "image_bonus_uploader": 20,
-                         "room_name": "PartySbregizz", "guest_yt": True, "guest_sounds": False, "guest_music": True,
+                         "room_name": "Party!", "guest_yt": True, "guest_sounds": False, "guest_music": True,
                          "game_score": True, "score_vol": 0.45,
                          # cosa passa senza la regia (si ricorda da una festa all'altra)
                          "auto": {"players": False, "songs": False, "media": False, "quiz": False}}
@@ -122,8 +122,8 @@ class Party:
                     self.settings[k] = v
         except (OSError, ValueError):
             pass
-        if self.settings.get("room_name") == "KaraSbregizz":     # nome vecchio dell'app
-            self.settings["room_name"] = "PartySbregizz"
+        if self.settings.get("room_name") in ("KaraSbregizz", "PartySbregizz"):     # nomi vecchi dell'app
+            self.settings["room_name"] = "Party!"
         self.mreqs: list[dict] = []          # musica proposta dagli ospiti
         self._snd_at: dict[str, float] = {}  # ultimo suono di ogni ospite
         self.setlist_file = Path(data_dir) / "scaletta.json"

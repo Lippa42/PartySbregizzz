@@ -948,7 +948,7 @@ async function bootTv() {
   $('#boot').classList.add('hidden');
   const idle = document.createElement('div');
   idle.id = 'tv-idle';
-  idle.innerHTML = '<div class="logo" style="justify-content:center"><div class="mark"><svg class="i"><use href="#i-mic"/></svg></div><div class="word" style="font-size:40px">Party<span>Sbregizz</span></div></div><img id="tv-qr" alt=""><p>Inquadra il QR per chiedere canzoni e giocare</p>';
+  idle.innerHTML = '<div class="logo" style="justify-content:center"><div class="mark"><svg class="i"><use href="#i-mic"/></svg></div><div class="word" style="font-size:40px">Party<span>!</span></div></div><img id="tv-qr" alt=""><p>Inquadra il QR per chiedere canzoni e giocare</p>';
   document.body.append(idle);
   player = new Player(state.api, {
     onNext: () => ksb.consoleSend({ type: 'next' }),
@@ -1000,7 +1000,7 @@ async function renderSettings() {
   renderAudioSettings();
   renderTvSettings();
   $('#port-desc').textContent = 'Completa: usa la scheda NVIDIA dove c\'è, funziona anche senza. Leggera: più piccola, solo CPU (preparare brani nuovi è lento, cantare quelli pronti no).';
-  $('#set-about').textContent = `PartySbregizz ${ai.version}${ai.portable ? ' (portatile)' : ''} · motore ${info.version || '?'} · componenti in ${ai.runtimeDir}`;
+  $('#set-about').textContent = `Party! ${ai.version}${ai.portable ? ' (portatile)' : ''} · motore ${info.version || '?'} · componenti in ${ai.runtimeDir}`;
 }
 
 $('#set-profile').onchange = async (e) => {

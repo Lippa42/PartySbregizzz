@@ -48,7 +48,7 @@ export function initUpdates({ ksb, toast }) {
     const go = $('#upd-go');
     go.classList.remove('hidden'); go.textContent = 'Riavvia ora';
     go.onclick = () => ksb.relaunch();
-    banner(`PartySbregizz ${r.version} è pronta`, 'Riavvia ora', () => ksb.relaunch());
+    banner(`Party! ${r.version} è pronta`, 'Riavvia ora', () => ksb.relaunch());
   }
 
   function banner(text, label, fn) {

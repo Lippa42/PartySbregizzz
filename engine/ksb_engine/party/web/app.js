@@ -445,27 +445,47 @@
     const el = $('#vresults'); if (!el) return;
     el.innerHTML = vResultsHtml('Proponi'); bindVResults(el);
   }
+  // una o piu' foto per lo schermo: si mandano una alla volta, con l'avanzamento ("foto 2 di 5")
+  const MAX_PHOTOS = 20;
   function sendPhoto() {
     const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*';
+    inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
     inp.onchange = async () => {
-      const f = inp.files[0]; if (!f) return;
-      try {
-        const body = await shrink(f);
-        const bar = document.createElement('div'); bar.className = 'upbar'; bar.innerHTML = '<i></i><span>Invio la foto…</span>'; document.body.append(bar);
-        await new Promise((res, rej) => {
-          const x = new XMLHttpRequest();
-          x.open('POST', '/api/photo');
-          x.setRequestHeader('X-Room', K);
-          if (sid) x.setRequestHeader('X-Session', sid);
-          if (rk) x.setRequestHeader('X-Regia', rk);
-          x.setRequestHeader('X-Name', encodeURIComponent(body === f ? f.name || 'foto.jpg' : (f.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg'));
-          x.upload.onprogress = (e) => { if (e.lengthComputable) bar.firstChild.style.width = (e.loaded / e.total * 100) + '%'; };
-          x.onload = () => { bar.remove(); let r = {}; try { r = JSON.parse(x.responseText); } catch { /* */ } x.status === 200 ? res(r) : rej(new Error(r.error || `Errore ${x.status}`)); };
-          x.onerror = () => { bar.remove(); rej(new Error('Invio non riuscito')); };
-          x.send(body);
-        }).then((r) => toast(r.msg || 'Foto inviata'));
-      } catch (e) { toast(e.message || 'Invio non riuscito', true); }
+      let files = [...inp.files];
+      if (!files.length) return;
+      if (files.length > MAX_PHOTOS) { toast(`Massimo ${MAX_PHOTOS} foto per volta: mando le prime ${MAX_PHOTOS}`); files = files.slice(0, MAX_PHOTOS); }
+      const bar = document.createElement('div'); bar.className = 'upbar'; bar.innerHTML = '<i></i><span>Invio…</span>'; document.body.append(bar);
+      const label = (i) => (files.length > 1 ? `Invio la foto ${i + 1} di ${files.length}…` : 'Invio la foto…');
+      let ok = 0, last = null, stop = null;
+      for (let i = 0; i < files.length && !stop; i++) {
+        const f = files[i];
+        bar.lastChild.textContent = label(i);
+        try {
+          const body = await shrink(f);
+          last = await new Promise((res, rej) => {
+            const x = new XMLHttpRequest();
+            x.open('POST', '/api/photo');
+            x.setRequestHeader('X-Room', K);
+            if (sid) x.setRequestHeader('X-Session', sid);
+            if (rk) x.setRequestHeader('X-Regia', rk);
+            x.setRequestHeader('X-Name', encodeURIComponent(body === f ? f.name || 'foto.jpg' : (f.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg'));
+            x.upload.onprogress = (e) => { if (e.lengthComputable) bar.firstChild.style.width = ((i + e.loaded / e.total) / files.length * 100) + '%'; };
+            x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch { /* */ } x.status === 200 ? res(r) : rej(Object.assign(new Error(r.error || `Errore ${x.status}`), { status: x.status })); };
+            x.onerror = () => rej(new Error('Invio non riuscito'));
+            x.send(body);
+          });
+          ok++;
+        } catch (e) {
+          // troppe in attesa o non ancora ammesso: inutile continuare
+          if (e.status === 429 || e.status === 403) stop = e.message;
+          else last = { err: e.message || 'Invio non riuscito' };
+        }
+      }
+      bar.remove();
+      const failed = files.length - ok;
+      if (stop) toast(ok ? `${ok} ${ok === 1 ? 'foto inviata' : 'foto inviate'}. ${stop}` : stop, !ok);
+      else if (files.length === 1) toast(ok ? (last && last.msg) || 'Foto inviata' : (last && last.err) || 'Invio non riuscito', !ok);
+      else toast(failed ? `${ok} foto inviate, ${failed} non riuscite` : `${ok} foto inviate${last && last.msg && /regia/.test(last.msg) ? ' alla regia' : ''}`, !ok);
     };
     inp.click();
   }
@@ -477,7 +497,7 @@
       <h3>🎬 Un video da YouTube</h3><p class="sub" style="margin-top:-4px">Video e foto per il collage sullo schermo.</p>
       <div class="row"><input class="grow" id="vq" placeholder="Cosa cerchi? (es. gattini, fuochi d'artificio)" enterkeyhint="search"><button class="btn primary" id="vs">🔎</button></div>
       <div id="vresults" style="margin-top:12px"></div>
-      <h3>📷 Una foto</h3><button class="btn block" id="vph">📷 Manda una foto per lo schermo</button>
+      <h3>📷 Le tue foto</h3><button class="btn block" id="vph">📷 Manda foto per lo schermo</button><p class="sub" style="margin-top:6px">Puoi sceglierne anche più di una insieme (fino a 20).</p>
       <h3>Le tue proposte</h3><div id="vmine"></div>`, () => {
       const go = () => { vSearch($('#vq').value); renderVResults(); $('#vq').blur(); };
       $('#vs').onclick = go; $('#vq').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
@@ -1405,7 +1425,7 @@
     const sc = S.scene || {};
     {
       return `<h3>Immagine</h3><div class="mgrid"><button class="mtile ${!sc.bg ? 'on' : ''}" data-bg=""><span class="mnone">✨<br>Animato</span></button>${media('sfondo').map((x) => `<button class="mtile ${sc.bg === x.id ? 'on' : ''}" data-bg="${esc(x.id)}"><img src="${thumb(x.id)}" alt="" loading="lazy"><span>${esc(x.name)}</span></button>`).join('')}</div>
-        <button class="btn block" data-up="image/*">📷 Carica una foto dal telefono</button>
+        <button class="btn block" data-up="image/*">📷 Carica foto dal telefono</button>
         <label class="lbl">Animazione</label><div class="chips" id="anim">${(S.staff.anims || []).map((a) => `<button class="chip ${sc.anim === a ? 'on' : ''}" data-anim="${a}">${ANIMS[a] || a}</button>`).join('')}</div>
         <label class="lbl">Scritta sullo schermo</label><div class="row"><input class="grow" id="cap" maxlength="80" placeholder="es. Auguri Giulia!" value="${esc(sc.caption || '')}"><button class="btn primary" id="capok">OK</button></div>
         ${sc.bg ? '<div class="row" style="margin-top:10px"><button class="btn no sm grow" id="bgdel">Elimina questa immagine dall\'archivio</button></div>' : ''}`;
@@ -1421,7 +1441,7 @@
       <label class="lbl">Volume del video: ${Math.round((sc.vvol ?? 0.8) * 100)}%</label><input type="range" id="vvol" min="0" max="1" step="0.05" value="${sc.vvol ?? 0.8}">
       <label class="lbl">Effetto sopra</label><div class="chips" id="anim" data-key="vanim">${(S.staff.anims || []).map((a) => `<button class="chip ${sc.vanim === a ? 'on' : ''}" data-anim="${a}">${ANIMS[a] || a}</button>`).join('')}</div>
       <h3>Video (${vids.length})</h3>${vids.map((x) => `<div class="card row ${sc.video === x.id ? 'sel' : ''}"><div class="grow"><b>🎬 ${esc(x.name)}</b></div><button class="btn sm primary" data-vid="${esc(x.id)}">▶</button><button class="btn sm no" data-del="${esc(x.id)}">✕</button></div>`).join('') || '<p class="sub">Nessun video: caricane uno dal telefono o aggiungili dal PC.</p>'}
-      <button class="btn block" data-up="video/*" style="margin-top:8px">🎬 Carica un video dal telefono</button>`;
+      <button class="btn block" data-up="video/*" style="margin-top:8px">🎬 Carica video dal telefono</button>`;
   }
   function bindScene() {
     const v = $('#view');
@@ -1443,20 +1463,25 @@
   }
   function pickUpload(accept) {
     const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = accept;
-    inp.onchange = () => { const f = inp.files[0]; if (f) uploadMedia(f); };
+    inp.type = 'file'; inp.accept = accept; inp.multiple = true;
+    inp.onchange = async () => {
+      const files = [...inp.files];
+      for (let i = 0; i < files.length; i++) await uploadMedia(files[i], files.length > 1 ? ` (${i + 1} di ${files.length})` : '');
+    };
     inp.click();
   }
-  function uploadMedia(file) {
+  function uploadMedia(file, nth = '') {
+    return new Promise((done) => {
     const x = new XMLHttpRequest();
     x.open('POST', '/api/media');
     x.setRequestHeader('x-room', K); x.setRequestHeader('x-regia', rk);
     x.setRequestHeader('x-name', encodeURIComponent(file.name || (file.type.startsWith('video') ? 'video.mp4' : 'foto.jpg')));
-    const bar = document.createElement('div'); bar.className = 'upbar'; bar.innerHTML = '<i></i><span>Carico…</span>'; document.body.append(bar);
-    x.upload.onprogress = (e) => { if (e.lengthComputable) { const p = Math.round((e.loaded / e.total) * 100); bar.firstChild.style.width = p + '%'; bar.lastChild.textContent = `Carico… ${p}%`; } };
-    x.onload = () => { bar.remove(); let r = {}; try { r = JSON.parse(x.responseText); } catch { /* */ } if (x.status === 200) toast('Caricato'); else toast(r.error || `Errore ${x.status}`, true); };
-    x.onerror = () => { bar.remove(); toast('Caricamento non riuscito', true); };
+    const bar = document.createElement('div'); bar.className = 'upbar'; bar.innerHTML = `<i></i><span>Carico${nth}…</span>`; document.body.append(bar);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) { const p = Math.round((e.loaded / e.total) * 100); bar.firstChild.style.width = p + '%'; bar.lastChild.textContent = `Carico${nth}… ${p}%`; } };
+    x.onload = () => { bar.remove(); let r = {}; try { r = JSON.parse(x.responseText); } catch { /* */ } if (x.status === 200) toast(`Caricato${nth}`); else toast(r.error || `Errore ${x.status}`, true); done(); };
+    x.onerror = () => { bar.remove(); toast('Caricamento non riuscito', true); done(); };
     x.send(file);
+    });
   }
 
   // ---------------------------------------------------------------- microfono e suoni (in qualsiasi modalita')

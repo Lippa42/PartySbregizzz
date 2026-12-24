@@ -87,7 +87,7 @@ class Updater {
       prog?.(0.85, 'Estraggo');
       await this.extract(zip, tmp);
       const root = this.findRoot(tmp);
-      if (!root) throw new Error('Questo file non è un aggiornamento di PartySbregizz');
+      if (!root) throw new Error('Questo file non è un aggiornamento di Party!');
       const version = JSON.parse(fs.readFileSync(path.join(root, 'app', 'package.json'), 'utf8')).version;
       const dest = path.join(this.dir, version);
       fs.rmSync(dest, { recursive: true, force: true });

@@ -12,7 +12,7 @@ const { Runtime, soloCanto } = require('./bootstrap');
 if (soloCanto && process.platform === 'darwin' && process.env.KSB_FULLRES !== '1') app.commandLine.appendSwitch('force-device-scale-factor', '1');
 
 const APP = 'KaraSbregizz';        // nome delle cartelle dei dati: resta questo anche col nuovo nome dell'app
-const TITLE = 'PartySbregizz';
+const TITLE = 'Party!';
 const isWin = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 
@@ -265,7 +265,7 @@ ipcMain.handle('update:apply', async (_e, tag) => {
   try { return await updater.apply(tag, (f, msg) => send('update:progress', { f, msg })); } catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('update:file', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Aggiornamento di PartySbregizz (.zip)', properties: ['openFile'], filters: [{ name: 'Aggiornamento (.zip)', extensions: ['zip'] }] });
+  const r = await dialog.showOpenDialog(win, { title: 'Aggiornamento di Party! (.zip)', properties: ['openFile'], filters: [{ name: 'Aggiornamento (.zip)', extensions: ['zip'] }] });
   if (r.canceled || !r.filePaths.length) return { ok: false };
   try { return await updater.install(r.filePaths[0], (f, msg) => send('update:progress', { f, msg })); } catch (e) { return { ok: false, error: e.message }; }
 });
