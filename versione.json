@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc8",
+  "version": "1.0.0-rc9",
   "min_shell": "1.0.0-rc5",
-  "note": "Si chiama Party!; gli ospiti mandano più foto insieme",
-  "ref": "ecf138a5558b40ccda52e52c95fdb870476b9f57"
+  "note": "Regia: scegli quali foto e video girano nel collage (le nuove entrano da sole) ed elimina quelle che non vanno.",
+  "ref": "5eb1dca9717bdc52406c0231b96d0f712f288e32"
 }
