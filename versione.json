@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc7",
+  "version": "1.0.0-rc8",
   "min_shell": "1.0.0-rc5",
-  "note": "Audio del karaoke più pulito sul Mac, diagnostica audio",
-  "ref": "1dafae7bdfe56b9d4416c93067c09138c6e2ca01"
+  "note": "Si chiama Party!; gli ospiti mandano più foto insieme",
+  "ref": "ecf138a5558b40ccda52e52c95fdb870476b9f57"
 }
