@@ -122,13 +122,13 @@
     ws.addEventListener('message', () => { lastMsg = Date.now(); });
   }
   // Dal 4G il collegamento cade spesso senza avvisare (schermo bloccato, cambio di cella, passaggio
-  // Wi-Fi/rete mobile). Il server scrive almeno ogni 25 s: se tace da più di 40 s, o se si torna
+  // Wi-Fi/rete mobile). Il server scrive almeno ogni 10 s: se tace da più di 25 s, o se si torna
   // sulla pagina, si riapre subito il canale invece di aspettare.
   let rtimer = 0, lastMsg = Date.now();
   function revive(force) {
     if (!K || !ws) return;
     const dead = ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING;
-    const silent = ws.readyState === WebSocket.OPEN && Date.now() - lastMsg > 40000;
+    const silent = ws.readyState === WebSocket.OPEN && Date.now() - lastMsg > 25000;
     if (!dead && !silent && !force) return;
     clearTimeout(rtimer); retry = 0;
     if (!dead) { ws.onclose = null; try { ws.close(); } catch { /* già chiuso */ } }
@@ -151,7 +151,7 @@
   function hideReconn() { const b = document.getElementById('reconn'); if (b) b.className = ''; }
   window.addEventListener('online', () => revive(true));
   window.addEventListener('pageshow', (e) => { if (e.persisted) revive(true); });
-  setInterval(() => { if (!document.hidden) revive(false); }, 10000);
+  setInterval(() => { if (!document.hidden) revive(false); }, 5000);
 
   // Mentre si scrive (o si trascina uno slider) la pagina resta ferma, salvo cambi importanti.
   function mustRender(prev, m) {
@@ -462,7 +462,7 @@
         bar.lastChild.textContent = label(i);
         try {
           const body = await shrink(f);
-          last = await new Promise((res, rej) => {
+          const once = () => new Promise((res, rej) => {
             const x = new XMLHttpRequest();
             x.open('POST', '/api/photo');
             x.setRequestHeader('X-Room', K);
@@ -474,6 +474,10 @@
             x.onerror = () => rej(new Error('Invio non riuscito'));
             x.send(body);
           });
+          // linea che va e viene: si riprova da soli prima di arrendersi
+          for (let n = 0; ; n++) {
+            try { last = await once(); break; } catch (e) { if ((e.status && e.status < 500) || n >= 3) throw e; await new Promise((r) => setTimeout(r, 2000 * (n + 1))); }
+          }
           ok++;
         } catch (e) {
           // troppe in attesa o non ancora ammesso: inutile continuare
@@ -601,12 +605,12 @@
   async function shrink(file) {
     try {
       const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      const s = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+      const s = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
       const c = document.createElement('canvas');
       c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
-      if (blob && blob.size > 1000) return blob;
+      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
+      if (blob && blob.size > 1000) return blob.size < file.size || !/jpe?g/i.test(file.type) ? blob : file;
     } catch { /* formato non leggibile dal browser */ }
     if (file.size > 30 * 1024 * 1024) throw new Error('Foto troppo grande');
     return file;
@@ -1524,12 +1528,17 @@
     if ($('#vvol')) $('#vvol').onchange = (e) => act({ t: 'scene', vvol: +e.target.value });
     v.querySelectorAll('[data-up]').forEach((b) => (b.onclick = () => pickUpload(b.dataset.up)));
   }
+  // foto dalla regia: piu' leggere prima di partire (le gif animate e i png piccoli restano come sono)
+  async function light(f) {
+    if (!/^image\//.test(f.type) || /gif|webp|svg/.test(f.type) || (/png/.test(f.type) && f.size < 2e6)) return f;
+    try { const b = await shrink(f); return b === f ? f : new File([b], (f.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }); } catch { return f; }
+  }
   function pickUpload(accept) {
     const inp = document.createElement('input');
     inp.type = 'file'; inp.accept = accept; inp.multiple = true;
     inp.onchange = async () => {
       const files = [...inp.files];
-      for (let i = 0; i < files.length; i++) await uploadMedia(files[i], files.length > 1 ? ` (${i + 1} di ${files.length})` : '');
+      for (let i = 0; i < files.length; i++) await uploadMedia(await light(files[i]), files.length > 1 ? ` (${i + 1} di ${files.length})` : '');
     };
     inp.click();
   }

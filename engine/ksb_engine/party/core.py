@@ -129,16 +129,35 @@ class Party:
         self.setlist_file = Path(data_dir) / "scaletta.json"
         self.setlist: list[dict] = self._load_setlist()
         self.global_pin_fail: list[float] = []
-        self._new_room()
+        self.room_file = Path(data_dir) / "party" / "stanza.json"
+        self._new_room(resume=True)
         self.searcher: Callable[[str], list] | None = None
         self.on_song_approved: Callable[[dict], None] | None = None
         self._stop = False
         threading.Thread(target=self._ticker, daemon=True, name="ksb-party").start()
 
     # ================================================================== stanza
-    def _new_room(self):
-        self.token = secrets.token_urlsafe(18)
-        self.pin = f"{secrets.randbelow(10 ** 6):06d}"
+    ROOM_HOURS = 12
+
+    def _new_room(self, resume: bool = False):
+        """resume: app riavviata durante la serata, il QR (e il PIN) restano gli stessi"""
+        old = {}
+        if resume:
+            try:
+                old = json.loads(self.room_file.read_text(encoding="utf-8"))
+                if not (0 <= time.time() - float(old["at"]) < self.ROOM_HOURS * 3600 and len(old["token"]) >= 20 and len(old["pin"]) == 6):
+                    old = {}
+            except (OSError, ValueError, KeyError, TypeError):
+                old = {}
+        self.token = old.get("token") or secrets.token_urlsafe(18)
+        self.pin = old.get("pin") or f"{secrets.randbelow(10 ** 6):06d}"
+        if not old:
+            try:
+                self.room_file.parent.mkdir(parents=True, exist_ok=True)
+                self.room_file.write_text(json.dumps({"token": self.token, "pin": self.pin, "at": time.time()}), encoding="utf-8")
+                self.room_file.chmod(0o600)
+            except OSError:
+                pass
         self.players: dict[str, Player] = {}
         self.requests: list[dict] = []
         self.quiz_subs: list[dict] = []
@@ -249,7 +268,7 @@ class Party:
                     try:
                         sig = json.dumps(v, sort_keys=True, default=str)
                         if sig == c.last_view:
-                            if now - c.last_sent > 25:   # tiene viva la connessione (tunnel)
+                            if now - c.last_sent > 10:   # tiene viva la connessione (tunnel)
                                 c.last_sent = now
                                 c.send({"t": "ping"})
                             continue        # niente di nuovo: non disturbare i telefoni

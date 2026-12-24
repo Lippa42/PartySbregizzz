@@ -81,7 +81,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         if eng.settings.get("party_autostart", True):
             party_svc.start()
             if eng.settings.get("party_internet"):
-                party_svc.set_internet(True)
+                party_svc.set_internet(True, eng.settings.get("party_via") or "cloudflare")
         yield
         eng.stop()
         audio.shutdown()
@@ -117,8 +117,9 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     @app.post("/party/internet")
     def party_internet(body: dict):
         on = bool(body.get("on"))
-        eng.settings = config.save_settings({"party_internet": on})
-        party_svc.set_internet(on)
+        via = "tailscale" if body.get("via") == "tailscale" else "cloudflare"
+        eng.settings = config.save_settings({"party_internet": on, **({"party_via": via} if on else {})})
+        party_svc.set_internet(on, via)
         return party_svc.info()
 
     @app.post("/party/new_room")

@@ -2,7 +2,7 @@
 
 Karaoke automatico per feste in casa (uso personale): separa voce e base, sincronizza il testo parola per parola, sfondi a ritmo, modalità festa con telefoni degli ospiti, regia dal telefono, TV e giochi.
 
-Versione attuale: **1.0.0-rc9**
+Versione attuale: **1.0.0-rc10**
 
 ## Struttura
 
@@ -68,3 +68,9 @@ Binari esterni che non sono nella repo e vanno aggiunti al momento del pacchetto
 - Solo uso personale: nessun audio o testo protetto nella repo.
 - Niente clonazione di voci né caricature di persone reali.
 - Tutti i calcoli avvengono sui propri computer.
+
+## Ospiti da internet (5G)
+
+- **Internet, fisso** (consigliato): Tailscale Funnel. Una volta sola: installa Tailscale sul computer della festa, entra con il tuo account, poi in Party! → Festa scegli «Internet, fisso» e approva la pagina che si apre. L'indirizzo resta lo stesso anche se la linea cade. Gli ospiti non installano niente.
+- **Internet, riserva**: Cloudflare Quick Tunnel, senza account. Se il collegamento si riapre l'indirizzo cambia e il QR nuovo compare da solo sullo schermo.
+- L'indirizzo pubblico viene controllato di continuo; il QR resta valido per 12 ore anche se riavvii l'app («Nuovo QR» lo cambia subito).

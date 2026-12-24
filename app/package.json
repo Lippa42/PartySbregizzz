@@ -1,7 +1,7 @@
 {
   "name": "partysbregizz",
   "productName": "PartySbregizz",
-  "version": "1.0.0-rc9",
+  "version": "1.0.0-rc10",
   "description": "Karaoke automatico: voce separata, testo parola per parola, sfondi a ritmo",
   "main": "launcher.js",
   "author": "Marco",

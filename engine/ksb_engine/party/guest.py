@@ -10,6 +10,7 @@ import logging
 import secrets
 import socket
 import threading
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
@@ -20,7 +21,7 @@ from .. import config
 from .core import Conn, Party
 from .images import MAX_BYTES, process_upload
 from .quizbank import QuizBank
-from .tunnel import Tunnel
+from .tunnel import PING, PONG, Funnel, Tunnel
 
 log = logging.getLogger("ksb.guest")
 WEB = Path(__file__).resolve().parent / "web"
@@ -150,6 +151,10 @@ def create_guest_app(service: "PartyService") -> FastAPI:
         for name in ("app.css", "app.js"):
             html = html.replace(f"/s/{name}", f"/s/{name}?v={_ver(name)}")
         return HTMLResponse(html)
+
+    @app.get(PING)
+    def ping():
+        return Response(PONG, media_type="text/plain")          # per controllare che l'indirizzo pubblico risponda
 
     @app.get("/s/{name}")
     def static(name: str):
@@ -339,6 +344,8 @@ class PartyService:
         self.party = Party(config.data_dir(), engine, self.bank)
         self.regia_keys: set[str] = set()
         self.tunnel = Tunnel()
+        self.links = {"cloudflare": self.tunnel, "tailscale": Funnel()}
+        self._last_url = None
         self.base_port = base_port
         self.port: int | None = None
         self._server = None
@@ -395,11 +402,29 @@ class PartyService:
         self.regia_keys.clear()
         self.party.new_room()
 
-    def set_internet(self, on: bool):
+    def set_internet(self, on: bool, via: str = "cloudflare"):
+        self.tunnel.stop()
+        self._last_url = None
+        self.tunnel = self.links.get(via) or self.links["cloudflare"]
         if on and self.port:
             self.tunnel.start(self.port)
-        else:
-            self.tunnel.stop()
+            threading.Thread(target=self._announce, args=(self.tunnel,), daemon=True, name="ksb-link-qr").start()
+
+    def _announce(self, link):
+        """indirizzo cambiato a festa in corso: il QR nuovo compare da solo sullo schermo per 3 minuti"""
+        while self.tunnel is link and link.status != "spento":
+            self._check_url(link)
+            time.sleep(2)
+
+    def _check_url(self, link):
+        if not link.url or link.url == self._last_url:
+            return
+        changed, self._last_url = self._last_url is not None, link.url
+        if changed:
+            jc = self.party.joincard
+            self.party.joincard = {**jc, "on": True, "until": max(jc["until"], time.time() + 180) if jc["until"] or not jc["on"] else 0.0,
+                                   "show": ["qr"] + [x for x in jc["show"] if x != "qr"]}
+            self.party.dirty = True
 
     def info(self) -> dict:
         lan = f"http://{lan_ip()}:{self.port}/#k={self.party.token}" if self.port else None

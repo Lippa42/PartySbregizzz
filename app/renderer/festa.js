@@ -72,37 +72,50 @@ export function initFesta(ctx) {
     net = info.internet ? 'net' : 'lan';
     renderQr();
   }
+  // cosa sta succedendo al collegamento da internet, in parole semplici
+  function linkNote(t) {
+    const fixed = t.via === 'tailscale';
+    if (['manca', 'accedi', 'approva'].includes(t.status)) return `${t.error}. Si fa una volta sola: appena hai finito vado avanti da solo.`;
+    if (t.status === 'errore') return `${fixed ? '' : 'Collegamento internet caduto, lo riapro da solo… '}${t.error || ''}`;
+    if (t.status !== 'attivo') return 'Sto aprendo il collegamento sicuro via internet…';
+    if (t.health === 'linea') return `🔴 Questo computer è senza internet. Appena torna la linea i telefoni rientrano da soli${fixed ? ', con lo stesso QR' : ''}.`;
+    if (t.health === 'giu') return fixed ? '🟠 L\'indirizzo non risponde ancora. La primissima volta può volerci fino a 10 minuti; altrimenti lo sistemo da solo, il QR resta questo.' : '🟠 L\'indirizzo non risponde: se non torna entro un minuto lo riapro da solo.';
+    if (!fixed && t.url_changed_at && Date.now() / 1000 - t.url_changed_at < 1800) return '⚠️ Il collegamento si è riaperto con un indirizzo NUOVO: fate inquadrare di nuovo il QR (compare da solo sullo schermo). Chi rientra con lo stesso nome ritrova i suoi punti.';
+    const ok = t.health === 'ok' ? '🟢 Controllato: i telefoni entrano. ' : '';
+    return ok + (fixed ? 'Funziona da qualsiasi rete (anche dal 5G) e il QR resta sempre questo, anche se la linea cade. Il traffico passa da Tailscale, i calcoli restano su questo PC.'
+      : 'Funziona da qualsiasi rete (anche dal 5G). Se il collegamento si riapre, il QR cambia. Il traffico passa da Cloudflare, i calcoli restano su questo PC.');
+  }
   const qrUrl = (w) => api().media(`/party/qr.svg?which=${w}&t=${Date.now()}`);
 
   function renderQr() {
     if (!info) return;
-    $$('#f-net button').forEach((b) => b.classList.toggle('on', b.dataset.n === net));
+    $$('#f-net button').forEach((b) => b.classList.toggle('on', b.dataset.n === (net === 'net' ? info.tunnel?.via || 'cloudflare' : 'lan')));
     const url = net === 'net' ? info.net_url : info.lan_url;
     const waiting = net === 'net' && !info.net_url;
     $('#f-qrwait').classList.toggle('hidden', !waiting);
-    if (url && url !== shownUrl) { $('#f-qr').src = qrUrl(net); $('#f-url').textContent = url.replace(/#k=.*/, '#k=…'); }
+    if (url && url !== shownUrl) $('#f-qr').src = qrUrl(net);
+    $('#f-url').textContent = url ? url.replace(/#k=.*/, '#k=…') : '';
     if (url !== shownUrl) { shownUrl = url; if (S) onState(S); }   // aggiorna anche il QR sullo schermo
-    else $('#f-url').textContent = '';
     const t = info.tunnel || {};
     $('#f-note').textContent = net === 'lan'
       ? 'Funziona per chi è collegato allo stesso Wi-Fi di questo PC. Se Windows chiede il permesso per la rete, scegli «Reti private».'
-      : t.status === 'errore' ? `Collegamento internet caduto, lo riapro da solo… (${t.error || ''})` : t.status === 'attivo'
-        ? (t.url_changed_at && Date.now() / 1000 - t.url_changed_at < 1800
-          ? '⚠️ Il collegamento internet si è riaperto con un indirizzo NUOVO: fate inquadrare di nuovo il QR. Chi rientra con lo stesso nome ritrova i suoi punti.'
-          : 'Funziona da qualsiasi rete (anche dal 4G). Il traffico passa da Cloudflare, i calcoli restano su questo PC.')
-        : 'Sto aprendo il collegamento sicuro via internet…';
+      : linkNote(t);
+    const act = $('#f-act');
+    act.classList.toggle('hidden', net !== 'net' || !t.action);
+    act.textContent = t.status === 'manca' ? 'Scarica Tailscale' : t.status === 'approva' ? 'Apri la pagina e approva' : 'Entra in Tailscale';
+    act.onclick = () => ksb.openExternal(t.action);
     $('#f-pin').textContent = pinShown ? info.pin : '••••••';
     clearTimeout(infoTimer);
     // in modalità internet ricontrolla il tunnel: se si riapre l'indirizzo cambia e il QR va aggiornato
-    if (net === 'net') infoTimer = setTimeout(refreshInfo, waiting || t.status === 'errore' ? 1500 : 10000);
+    if (net === 'net') infoTimer = setTimeout(refreshInfo, waiting || t.status === 'errore' ? 1500 : 5000);
     if (!$('#qr-overlay').classList.contains('hidden')) $('#qo-img').src = qrUrl(net);
   }
 
   $('#f-net').onclick = async (e) => {
-    const n = e.target.dataset.n; if (!n || n === net) return;
-    net = n;
-    info = await api().post('/party/internet', { on: n === 'net' });
-    info.internet = n === 'net';
+    const n = e.target.dataset.n; if (!n || n === (net === 'net' ? info?.tunnel?.via : 'lan')) return;
+    net = n === 'lan' ? 'lan' : 'net';
+    info = await api().post('/party/internet', { on: net === 'net', via: n });
+    info.internet = net === 'net';
     renderQr();
   };
   $('#f-pin-eye').onclick = () => { pinShown = !pinShown; $('#f-pin-eye').textContent = pinShown ? 'Nascondi' : 'Mostra'; renderQr(); };
