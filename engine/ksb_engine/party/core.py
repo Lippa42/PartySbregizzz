@@ -925,6 +925,38 @@ class Party:
                     return {"t": "error", "msg": "Suono non trovato"}
                 self._broadcast_host({"t": "cmd", "action": "sound", "value": sid})
                 return {"t": "ok"}
+            elif t == "clist":
+                # elenco del collage per la regia (foto o video), con chi l'ha mandato e se e' nel giro
+                kind = "video" if m.get("kind") == "video" else "image"
+                return {"t": "clist", "kind": kind, "items": self.collage.items(kind)}
+            elif t == "cshow":
+                ids = [str(x) for x in (m.get("ids") or [])][:2000]
+                self.collage.set_shown(ids, bool(m.get("on")))
+                self.dirty = True
+                return {"t": "ok"}
+            elif t == "cdel":
+                # eliminare davvero: solo le cose dell'archivio della festa (foto degli ospiti, caricate);
+                # i file della cartella del PC si possono solo togliere dal giro
+                gone, kept = 0, 0
+                for eid in [str(x) for x in (m.get("ids") or [])][:2000]:
+                    mid = self.collage.media_id(eid)
+                    if mid:
+                        if self.scene["bg"] == mid:
+                            self.scene["bg"] = ""
+                        if self.scene["video"] == mid:
+                            self.scene.update(video="", vstate="stop")
+                        self.media.remove(mid)
+                        self.collage.drop([eid])
+                        gone += 1
+                    else:
+                        self.collage.set_shown([eid], False)
+                        kept += 1
+                self.collage.rescan()
+                self.dirty = True
+                msg = f"{gone} eliminat{'a' if gone == 1 else 'e'}" if gone else ""
+                if kept:
+                    msg += (" · " if msg else "") + f"{kept} della cartella del PC tolt{'a' if kept == 1 else 'e'} dal giro"
+                return {"t": "ok", "msg": msg}
             elif t == "media_del":
                 if self.scene["bg"] == m.get("id"):
                     self.scene["bg"] = ""

@@ -131,7 +131,11 @@ class Collage:
         except (OSError, ValueError):
             cfg = {}
         self.cfg = {"video_dir": str(cfg.get("video_dir") or ""), "image_dir": str(cfg.get("image_dir") or ""),
-                    "opts": clean_opts(cfg.get("opts") or {})}
+                    "opts": clean_opts(cfg.get("opts") or {}),
+                    # tolti dal giro dalla regia (quelli nuovi entrano da soli)
+                    "hidden": [str(x) for x in (cfg.get("hidden") or [])][:5000]}
+        self.thumbs = self.dir / "miniature"
+        self.thumbs.mkdir(parents=True, exist_ok=True)
         self.index_file = self.dir / "indice.json"
         try:
             self.index: dict[str, dict] = json.loads(self.index_file.read_text(encoding="utf-8"))
@@ -243,10 +247,13 @@ class Collage:
         for p in self._walk(self.cfg["image_dir"], IMAGE_EXT):
             found.append(("image", "cartella", p, p.stem, None))
         bases = {"video": vroot, "image": iroot}
+        mids: dict[str, str] = {}
         for x in self.media.items_of("video"):
             found.append(("video", "youtube" if x.get("origin") == "youtube" else "archivio", self.media.dir / x["file"], x["name"], x.get("by")))
+            mids[str(self.media.dir / x["file"])] = x["id"]
         for x in self.media.items_of("sfondo"):
             found.append(("image", "ospiti" if x.get("origin") == "ospite" else "archivio", self.media.dir / x["file"], x["name"], x.get("by")))
+            mids[str(self.media.dir / x["file"])] = x["id"]
         entries = []
         seen = set()
         for kind, src, path, name, by in found:
@@ -277,6 +284,10 @@ class Collage:
                 self.index[eid] = e
             e["path"] = str(path)
             e.update(src=src, name=name[:80], by=by)
+            if str(path) in mids:
+                e["mid"] = mids[str(path)]          # elemento dell'archivio della festa: si puo' eliminare
+            else:
+                e.pop("mid", None)
             entries.append(e)
         # le copie di file che non ci sono piu' si cancellano
         live = {e["id"] for e in entries}
@@ -284,6 +295,7 @@ class Collage:
             old = self.index.pop(eid)
             if old.get("copy"):
                 (self.cache / old["copy"]).unlink(missing_ok=True)
+            (self.thumbs / f"{eid}.jpg").unlink(missing_ok=True)
         with self.lock:
             changed = [(e["id"], e["status"]) for e in entries] != [(e["id"], e["status"]) for e in self.entries]
             self.entries = entries
@@ -402,10 +414,77 @@ class Collage:
         with self.lock:
             hit = self._pool_cache.get(key)
             if hit is None:
+                hidden = set(self.cfg.get("hidden") or [])
                 hit = [{"id": e["id"], "d": e.get("dur", 0)} if kind == "video" else {"id": e["id"]}
-                       for e in self.entries if e["kind"] == kind and e["status"] == "ready" and e["src"] in sources]
+                       for e in self.entries if e["kind"] == kind and e["status"] == "ready" and e["src"] in sources
+                       and e["id"] not in hidden]
                 self._pool_cache[key] = hit
             return hit
+
+    # ------------------------------------------------------------------ gestione dalla regia
+    def items(self, kind: str) -> list[dict]:
+        """quello che c'e' (pronto), con chi l'ha mandato e se e' nel giro; i piu' nuovi prima"""
+        hidden = set(self.cfg.get("hidden") or [])
+        with self.lock:
+            rows = [{"id": e["id"], "name": e.get("name", ""), "src": e["src"], "by": e.get("by"), "on": e["id"] not in hidden,
+                     "del": bool(e.get("mid"))}
+                    for e in self.entries if e["kind"] == kind and e["status"] == "ready"]
+        return rows[::-1]           # l'archivio (foto degli ospiti, caricate) e' in fondo: i piu' nuovi in cima
+
+    def drop(self, ids: list[str]):
+        """toglie subito dall'elenco (il file e' stato eliminato); la scansione poi sistema l'indice"""
+        ids = set(ids)
+        with self.lock:
+            self.entries = [e for e in self.entries if e["id"] not in ids]
+            self._pool_cache.clear()
+            self.rev += 1
+        self._changed()
+
+    def set_shown(self, ids: list[str], on: bool):
+        with self.lock:
+            hidden = set(self.cfg.get("hidden") or [])
+            known = {e["id"] for e in self.entries}
+            for i in ids:
+                if i in known:
+                    (hidden.discard if on else hidden.add)(i)
+            # si tengono solo quelli che esistono ancora
+            self.cfg["hidden"] = [h for h in hidden if h in known or h in self.index]
+            self._pool_cache.clear()
+            self.rev += 1
+        self.save()
+        self._changed()
+
+    def media_id(self, eid: str) -> str | None:
+        with self.lock:
+            e = next((x for x in self.entries if x["id"] == eid), None)
+        return e.get("mid") if e else None
+
+    def thumb(self, eid: str) -> Path | None:
+        """miniatura piccola (per il telefono della regia), fatta la prima volta che serve"""
+        dst = self.thumbs / f"{eid}.jpg"
+        if dst.exists():
+            return dst
+        src = self.file(eid)
+        if not src:
+            return None
+        with self.lock:
+            e = next((x for x in self.entries if x["id"] == eid), None)
+        try:
+            if e and e["kind"] == "video":
+                import subprocess
+                from ..media import ffmpeg
+                subprocess.run([ffmpeg(), "-y", "-v", "error", "-ss", str(min(3.0, max(0.0, (e.get("dur") or 2) / 3))), "-i", str(src),
+                                "-frames:v", "1", "-vf", "scale=320:-2", "-q:v", "5", str(dst)], check=True, timeout=30, capture_output=True)
+            else:
+                from PIL import Image, ImageOps
+                from . import images  # noqa: F401
+                with Image.open(src) as im:
+                    im = ImageOps.exif_transpose(im).convert("RGB")
+                    im.thumbnail((320, 320))
+                    im.save(dst, "JPEG", quality=75)
+            return dst if dst.exists() else None
+        except Exception:  # noqa: BLE001
+            return None
 
     def file(self, eid: str) -> Path | None:
         with self.lock:

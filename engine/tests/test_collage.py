@@ -155,3 +155,49 @@ def test_guest_photo_waits_for_approval(party, tmp_path):
     assert party.media.list()[0]["origin"] == "ospite"
     party.collage.scan()
     assert len(party.collage.pool("image", ["ospiti"])) == 1 and party.collage.pool("image", ["archivio"]) == []
+
+
+def test_regia_hides_and_deletes_collage_images(party, tmp_path):
+    idir = tmp_path / "foto"
+    idir.mkdir()
+    make_image(idir / "pc1.png")
+    make_image(idir / "pc2.png", (50, 40))
+    party.collage.set_dirs("", str(idir))
+    src = tmp_path / "g.jpg"
+    make_image(src, (70, 30))
+    party.media.add_file(src, "g.jpg", False, {"origin": "ospite", "by": "Anna"})
+    wait_ready(party.collage, 3, "image")
+    r = regia(party)
+    srcs = ["cartella", "archivio", "ospiti"]
+    items = party.handle(r, {"t": "clist", "kind": "image"})["items"]
+    assert len(items) == 3 and all(x["on"] for x in items)
+    guest_it = next(x for x in items if x["src"] == "ospiti")
+    assert guest_it["by"] == "Anna" and guest_it["del"] and items[0] is not None
+    pc = [x for x in items if x["src"] == "cartella"]
+    assert not any(x["del"] for x in pc)
+    # miniatura per il telefono
+    assert party.collage.thumb(pc[0]["id"]).exists()
+    # togliere dal giro (resta nell'elenco, spento)
+    party.handle(r, {"t": "cshow", "ids": [pc[0]["id"]], "on": False})
+    assert len(party.collage.pool("image", srcs)) == 2
+    assert not next(x for x in party.handle(r, {"t": "clist", "kind": "image"})["items"] if x["id"] == pc[0]["id"])["on"]
+    # resta tolta anche dopo un riavvio
+    col2 = Collage(party.collage.data_dir, party.media)
+    assert pc[0]["id"] in col2.cfg["hidden"]
+    # una foto nuova entra da sola
+    make_image(idir / "nuova.png", (33, 33))
+    wait_ready(party.collage, 4, "image")
+    assert len(party.collage.pool("image", srcs)) == 3
+    # rimetterla
+    party.handle(r, {"t": "cshow", "ids": [pc[0]["id"]], "on": True})
+    assert len(party.collage.pool("image", srcs)) == 4
+    # eliminare: la foto dell'ospite sparisce davvero, quella del PC si toglie solo dal giro
+    res = party.handle(r, {"t": "cdel", "ids": [guest_it["id"], pc[1]["id"]]})
+    assert "1 eliminata" in res["msg"] and "cartella del PC" in res["msg"]
+    assert party.media.list() == [] and (idir / "pc2.png").exists()
+    party.collage.scan()
+    left = party.handle(r, {"t": "clist", "kind": "image"})["items"]
+    assert len(left) == 3 and sum(x["on"] for x in left) == 2
+    # solo la regia
+    a = guest(party, "Bea")
+    assert party.handle(a, {"t": "cshow", "ids": [pc[0]["id"]], "on": False})["t"] == "error"

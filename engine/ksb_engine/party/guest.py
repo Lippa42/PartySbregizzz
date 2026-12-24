@@ -305,6 +305,13 @@ def create_guest_app(service: "PartyService") -> FastAPI:
         p = party.media.thumb(mid)
         return FileResponse(p, headers={"Cache-Control": "private, max-age=3600"}) if p and p.exists() else Response(status_code=404)
 
+    @app.get("/cl/{eid}/thumb")
+    def collage_thumb(eid: str, rk: str = ""):
+        if rk not in service.regia_keys or not all(ch in "0123456789abcdef" for ch in eid):
+            return Response(status_code=403)
+        p = party.collage.thumb(eid)
+        return FileResponse(p, headers={"Cache-Control": "private, max-age=86400"}) if p else Response(status_code=404)
+
     @app.get("/img/{img_id}")
     def image(img_id: str, request: Request, rk: str = ""):
         if rk not in service.regia_keys or not all(ch in "0123456789abcdef" for ch in img_id):

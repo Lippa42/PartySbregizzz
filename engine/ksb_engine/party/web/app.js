@@ -1390,7 +1390,69 @@
       ${o.music && o.music !== 'off' ? `<select id="clcoll" style="margin-top:8px"><option value="">Tutta la libreria, a caso</option>${colls.map((c) => `<option value="${esc(c.id)}" ${o.mcoll === c.id ? 'selected' : ''}>${esc(c.name)} (${c.n})</option>`).join('')}</select>
         <label class="lbl">Volume musica: ${Math.round((o.mvol ?? 0.7) * 100)}%</label><input type="range" id="clvol" min="0" max="1" step="0.05" value="${o.mvol ?? 0.7}">` : ''}
       ${kind === 'video' ? `<h3>▶️ Aggiungi da YouTube</h3><div class="row"><input class="grow" id="vq" placeholder="Cerca un video" value="${esc(vq)}" enterkeyhint="search"><button class="btn primary" id="vs">🔎</button></div><div id="vresults" style="margin-top:10px">${vResultsHtml('Aggiungi')}</div>`
-        : '<button class="btn block" data-up="image/*" style="margin-top:12px">📷 Aggiungi una foto dal telefono</button>'}`;
+        : '<button class="btn block" data-up="image/*" style="margin-top:12px">📷 Aggiungi foto dal telefono</button>'}
+      ${cmanHtml(kind, total)}`;
+  }
+
+  // ---------------------------------------------------------------- quali foto/video girano nel collage
+  // le nuove entrano da sole; qui la regia le toglie dal giro (o le rimette) ed elimina quelle che non vanno
+  const cman = { open: { image: false, video: false }, items: { image: null, video: null }, sig: {}, f: 'tutte', del: false, sel: new Set(), busy: false };
+  const re = () => { lastHtml = ''; render(); };
+  const CM_F = [['tutte', 'Tutte'], ['ospiti', '🙋 Ospiti'], ['archivio', '📁 Caricate'], ['cartella', '💻 Cartella PC'], ['youtube', '▶️ YouTube']];
+  async function cmanLoad(kind) {
+    if (cman.busy) return;
+    cman.busy = true;
+    const r = await act({ t: 'clist', kind });
+    cman.busy = false;
+    if (r && r.items) { cman.items[kind] = r.items; re(); }
+  }
+  function cmanHtml(kind, total) {
+    const word = kind === 'video' ? 'video' : 'foto';
+    if (!cman.open[kind]) return `<button class="btn block" data-cmopen="${kind}" style="margin-top:10px">🗂️ Scegli quali ${word} mostrare · elimina</button>`;
+    // ricarica l'elenco quando cambia quello che c'e' (nuove foto, copie pronte)
+    const sig = JSON.stringify((S.staff.cstatus || {})[kind] || {});
+    if (cman.sig[kind] !== sig) { cman.sig[kind] = sig; setTimeout(() => cmanLoad(kind), 0); }
+    const all = cman.items[kind];
+    if (!all) return '<div class="center" style="min-height:80px"><div class="spin"></div></div>';
+    const items = cman.f === 'tutte' ? all : all.filter((x) => x.src === cman.f);
+    const nOn = all.filter((x) => x.on).length;
+    const srcs = CM_F.filter(([k]) => k === 'tutte' || all.some((x) => x.src === k));
+    return `<div class="card cman" style="margin-top:12px">
+      <div class="row"><b class="grow">🗂️ ${nOn} di ${all.length} ${word} nel giro</b><button class="btn sm" data-cmclose="${kind}">Chiudi</button></div>
+      <p class="sub" style="margin:4px 0 8px">${cman.del ? 'Tocca quelle da eliminare, poi «Elimina».' : `Tocca una ${word} per toglierla o rimetterla nel giro. Le nuove entrano da sole.`}</p>
+      ${srcs.length > 2 ? `<div class="chips" id="cmf">${srcs.map(([k, l]) => `<button class="chip ${cman.f === k ? 'on' : ''}" data-cmf="${k}">${l}</button>`).join('')}</div>` : ''}
+      <div class="row" style="margin:8px 0;flex-wrap:wrap">${cman.del
+        ? `<button class="btn sm no grow" id="cmdo" ${cman.sel.size ? '' : 'disabled'}>🗑️ Elimina ${cman.sel.size || ''}</button><button class="btn sm" id="cmall">Seleziona tutte</button><button class="btn sm" id="cmdel">Annulla</button>`
+        : `<button class="btn sm grow" id="cmon">✓ Tutte nel giro</button><button class="btn sm grow" id="cmoff">✕ Nessuna</button><button class="btn sm no" id="cmdel">🗑️ Elimina…</button>`}</div>
+      <div class="cmgrid">${items.map((x) => `<button class="cmt ${x.on ? '' : 'off'} ${cman.sel.has(x.id) ? 'sel' : ''}" data-ci="${x.id}" title="${esc(x.name)}">
+        <img src="/cl/${x.id}/thumb?rk=${encodeURIComponent(rk)}" alt="" loading="lazy">${kind === 'video' ? '<i class="cmv">▶</i>' : ''}
+        <span class="cmk">${cman.del ? (cman.sel.has(x.id) ? '🗑️' : '') : x.on ? '✓' : '✕'}</span>${x.by ? `<span class="cmb">${esc(x.by)}</span>` : ''}</button>`).join('') || `<p class="sub">Nessuna ${word} qui.</p>`}</div>
+    </div>`;
+  }
+  function bindCman(kind) {
+    const v = $('#view');
+    v.querySelectorAll('[data-cmopen]').forEach((b) => (b.onclick = () => { cman.open[b.dataset.cmopen] = true; cman.items[b.dataset.cmopen] = null; cman.sig = {}; cman.del = false; cman.sel.clear(); re(); }));
+    v.querySelectorAll('[data-cmclose]').forEach((b) => (b.onclick = () => { cman.open[b.dataset.cmclose] = false; cman.del = false; cman.sel.clear(); re(); }));
+    const f = $('#cmf'); if (f) f.onclick = (e) => { const k = e.target.closest('[data-cmf]')?.dataset.cmf; if (k) { cman.f = k; re(); } };
+    const list = () => (cman.items[kind] || []).filter((x) => cman.f === 'tutte' || x.src === cman.f);
+    const show = (ids, on) => { for (const x of cman.items[kind] || []) if (ids.includes(x.id)) x.on = on; re(); act({ t: 'cshow', ids, on }); };
+    v.querySelectorAll('[data-ci]').forEach((b) => (b.onclick = () => {
+      const id = b.dataset.ci, it = (cman.items[kind] || []).find((x) => x.id === id); if (!it) return;
+      if (cman.del) { cman.sel.has(id) ? cman.sel.delete(id) : cman.sel.add(id); re(); } else show([id], !it.on);
+    }));
+    const on = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
+    on('cmon', () => show(list().map((x) => x.id), true));
+    on('cmoff', () => { if (confirm('Togliere dal giro tutte quelle mostrate qui? (Le nuove entreranno comunque da sole)')) show(list().map((x) => x.id), false); });
+    on('cmdel', () => { cman.del = !cman.del; cman.sel.clear(); re(); });
+    on('cmall', () => { list().forEach((x) => cman.sel.add(x.id)); re(); });
+    on('cmdo', async () => {
+      const ids = [...cman.sel];
+      const fromPc = (cman.items[kind] || []).filter((x) => cman.sel.has(x.id) && !x.del).length;
+      if (!confirm(`Eliminare ${ids.length} ${kind === 'video' ? 'video' : 'foto'}?${fromPc ? `\n(${fromPc} sono nella cartella del PC: quelle non si cancellano, si tolgono solo dal giro)` : ''}`)) return;
+      const r = await act({ t: 'cdel', ids });
+      cman.items[kind] = (cman.items[kind] || []).filter((x) => !(cman.sel.has(x.id) && x.del)).map((x) => (cman.sel.has(x.id) ? { ...x, on: false } : x));
+      cman.sel.clear(); cman.del = false; re();
+    });
   }
   function bindCollage(kind) {
     const v = $('#view');
@@ -1402,6 +1464,7 @@
     on('clev', (e) => { const n = e.target.closest('[data-ev]')?.dataset.ev; if (n) act({ t: 'scene', collage: { every: +n } }); });
     on('clmu', (e) => { const x = e.target.closest('[data-mu]')?.dataset.mu; if (x) act({ t: 'scene', collage: { music: x } }); });
     if ($('#clcoll')) $('#clcoll').onchange = (e) => act({ t: 'scene', collage: { mcoll: e.target.value } });
+    bindCman(kind);
     if ($('#clvol')) { $('#clvol').onchange = (e) => act({ t: 'scene', collage: { mvol: +e.target.value } }); $('#clvol').oninput = (e) => { e.target.previousElementSibling.textContent = `Volume musica: ${Math.round(e.target.value * 100)}%`; }; }
     const q = $('#vq');
     if (q) {
