@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc9",
+  "version": "1.0.0-rc10",
   "min_shell": "1.0.0-rc5",
-  "note": "Regia: scegli quali foto e video girano nel collage (le nuove entrano da sole) ed elimina quelle che non vanno.",
-  "ref": "5eb1dca9717bdc52406c0231b96d0f712f288e32"
+  "note": "Ospiti dal 5G più stabili: indirizzo fisso con Tailscale, collegamento che si controlla e si ripara da solo, foto più leggere.",
+  "ref": "93caed4e35be82c200cfae5717e806e61ce2fdc6"
 }
