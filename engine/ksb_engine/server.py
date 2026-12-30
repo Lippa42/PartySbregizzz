@@ -73,6 +73,8 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     prefetch = ModelPrefetcher(eng.settings)
     from .party.guest import PartyService, ws_session
     party_svc = PartyService(eng, int(eng.settings.get("party_port", 47900)))
+    party_svc.wifi = eng.settings.get("party_wifi") or {}
+    party_svc.lan_choice = str(eng.settings.get("party_lan_ip") or "")
     app_state = {"party": party_svc}
 
     @asynccontextmanager
@@ -117,9 +119,40 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     @app.post("/party/internet")
     def party_internet(body: dict):
         on = bool(body.get("on"))
-        via = "tailscale" if body.get("via") == "tailscale" else "cloudflare"
+        via = body.get("via") if body.get("via") in party_svc.links else "cloudflare"
         eng.settings = config.save_settings({"party_internet": on, **({"party_via": via} if on else {})})
-        party_svc.set_internet(on, via)
+        if on:
+            party_svc.set_internet(True, via)
+        else:
+            party_svc.go_offline()
+        return party_svc.info()
+
+    @app.post("/party/relay")
+    def party_relay_setup(body: dict):
+        """crea lo smistatore nell'account Cloudflare dell'utente (il token non viene salvato)"""
+        from .party.relay_setup import CfError, deploy
+        try:
+            conf = deploy(str(body.get("token") or ""))
+        except CfError as e:
+            raise HTTPException(400, str(e)) from e
+        eng.settings = config.save_settings({"party_relay": conf, "party_internet": True, "party_via": "smistatore"})
+        party_svc.set_internet(True, "smistatore")
+        return party_svc.info()
+
+    @app.get("/party/relay/links")
+    def party_relay_links():
+        from .party.relay_setup import SIGNUP, TOKEN_URL
+        return {"signup": SIGNUP, "token": TOKEN_URL}
+
+    @app.post("/party/wifi")
+    def party_wifi(body: dict):
+        """rete degli ospiti per la modalita' offline, e su quale rete sta il PC"""
+        ch = {}
+        if "ssid" in body:
+            party_svc.wifi = ch["party_wifi"] = {"ssid": str(body.get("ssid") or "").strip()[:32], "pass": str(body.get("pass") or "")[:63]}
+        if "ip" in body:
+            party_svc.lan_choice = ch["party_lan_ip"] = str(body.get("ip") or "")
+        eng.settings = config.save_settings(ch)
         return party_svc.info()
 
     @app.post("/party/new_room")
@@ -133,6 +166,9 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         import qrcode.image.svg
         info = party_svc.info()
         url = info["net_url"] if which == "net" else info["lan_url"]
+        if which == "wifi":
+            from .party.guest import wifi_qr
+            url = wifi_qr(info["wifi"]["ssid"], info["wifi"]["pass"]) if info["wifi"]["ssid"] else None
         if not url:
             raise HTTPException(404, "indirizzo non disponibile")
         img = qrcode.make(url, image_factory=qrcode.image.svg.SvgPathFillImage, box_size=12, border=2)

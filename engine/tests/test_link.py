@@ -175,6 +175,7 @@ def test_new_address_shows_qr_on_screen(tmp_path, monkeypatch):
 
     from ksb_engine.party.guest import PartyService
     svc = SimpleNamespace(_last_url=None, party=SimpleNamespace(joincard={"on": False, "size": "angolo", "until": 0.0, "show": ["scaletta"]}, dirty=False))
+    svc._show_qr = lambda big=False: PartyService._show_qr(svc, big)
     link = SimpleNamespace(url="https://a")
     PartyService._check_url(svc, link)
     assert not svc.party.joincard["on"]                        # il primo indirizzo non disturba
@@ -199,3 +200,26 @@ def test_qr_survives_app_restart_same_evening(tmp_path):
     d = json.loads(c.room_file.read_text())
     c.room_file.write_text(json.dumps({**d, "at": time.time() - 13 * 3600}))
     assert make().token != c.token                             # un'altra serata: stanza nuova
+
+
+def test_wifi_qr_and_offline_switch(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from ksb_engine import config
+    from ksb_engine.party import guest as g
+    assert g.wifi_qr("Casa; mia", 'a"b\\c') == 'WIFI:T:WPA;S:Casa\\; mia;P:a\\"b\\\\c;;'
+    assert g.wifi_qr("Libera", "") == "WIFI:T:nopass;S:Libera;;"
+    monkeypatch.setattr(config, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(g, "lan_ips", lambda: ["192.168.1.5", "10.0.0.7"])
+    s = g.PartyService(SimpleNamespace(settings={}))
+    s.port = 47900
+    s.lan_choice = "10.0.0.7"
+    assert "10.0.0.7" in s.info()["lan_url"]
+    s.lan_choice = "172.16.0.1"                                # rete che non c'e' piu'
+    assert "192.168.1.5" in s.info()["lan_url"]
+    s.go_offline()
+    assert not s.party.joincard["on"]                          # nessuno in festa: non si disturba
+    s.party.players["a"] = SimpleNamespace(status="approved", online=False)
+    s.go_offline()
+    assert s.party.joincard["on"] and s.party.joincard["size"] == "grande"
+    s.shutdown()

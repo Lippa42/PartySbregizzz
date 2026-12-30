@@ -112,6 +112,7 @@
       else if (m.t === 'kicked') { ws.onclose = null; localStorage.removeItem(SKEY); screen(`<div class="center"><div class="big-emoji">👋</div><h2>Sei uscito dalla stanza</h2></div>`); }
       else if (m.t === 'joined') { sid = m.sid; localStorage.setItem(SKEY, sid); }
       else if (m.t === 'lavagna' && m.lk) { lk = m.lk; keep('ksb.lk.' + K.slice(0, 10), lk); }
+      else if (m.t === 'linea') { if (m.up) hideReconn(); else showReconn('La festa ha perso la linea: resta qui, torna da sola…'); }
       else if (m.t === 'toast') toast(m.msg);
       else if (m.t === 'regia' && m.rk) { rk = m.rk; keep('ksb.rk.' + K.slice(0, 10), rk); }
       else if (m.t === 'search') renderResults(m.results || []);
@@ -143,9 +144,10 @@
     hiddenAt = 0;
   });
   window.addEventListener('focus', () => revive(false));
-  function showReconn() {
+  function showReconn(msg = 'Riconnessione…') {
     let b = document.getElementById('reconn');
-    if (!b) { b = document.createElement('div'); b.id = 'reconn'; b.textContent = 'Riconnessione…'; document.body.append(b); }
+    if (!b) { b = document.createElement('div'); b.id = 'reconn'; document.body.append(b); }
+    b.textContent = msg;
     b.className = 'on';
   }
   function hideReconn() { const b = document.getElementById('reconn'); if (b) b.className = ''; }

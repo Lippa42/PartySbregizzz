@@ -21,6 +21,7 @@ from .. import config
 from .core import Conn, Party
 from .images import MAX_BYTES, process_upload
 from .quizbank import QuizBank
+from .relay import Relay
 from .tunnel import PING, PONG, Funnel, Tunnel
 
 log = logging.getLogger("ksb.guest")
@@ -140,6 +141,9 @@ def create_guest_app(service: "PartyService") -> FastAPI:
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
+        ip = request.client.host if request.client else ""
+        if ip and ip not in ("127.0.0.1", "::1") and ip != service.lan_ip():
+            service.lan_seen = time.time()          # un telefono e' arrivato davvero dalla rete locale
         resp = await call_next(request)
         for k, v in SEC_HEADERS.items():
             resp.headers.setdefault(k, v)
@@ -338,14 +342,47 @@ def lan_ip() -> str:
         s.close()
 
 
+def lan_ips() -> list[str]:
+    """indirizzi del PC sulle reti di casa (cavo e Wi-Fi): il primo e' quello che usa il sistema"""
+    import ipaddress
+    out = []
+    first = lan_ip()
+    if first != "127.0.0.1":
+        out.append(first)
+    try:
+        import psutil
+        st = psutil.net_if_stats()
+        for name, addrs in psutil.net_if_addrs().items():
+            if name in st and not st[name].isup or name.startswith(("lo", "docker", "br-", "veth", "utun", "tun", "tailscale", "bridge")):
+                continue
+            for a in addrs:
+                if a.family == socket.AF_INET and ipaddress.ip_address(a.address).is_private and not a.address.startswith(("127.", "169.254.")) \
+                        and a.address not in out:
+                    out.append(a.address)
+    except Exception:  # noqa: BLE001
+        pass
+    return out or ["127.0.0.1"]
+
+
+def wifi_qr(ssid: str, password: str) -> str:
+    """testo del QR che fa entrare il telefono nel Wi-Fi"""
+    e = lambda s: "".join("\\" + c if c in '\\;,":' else c for c in s)  # noqa: E731
+    return f"WIFI:T:{'WPA' if password else 'nopass'};S:{e(ssid)};" + (f"P:{e(password)};" if password else "") + ";"
+
+
 class PartyService:
     def __init__(self, engine, base_port: int = 47900):
         self.bank = QuizBank(config.data_dir())
         self.party = Party(config.data_dir(), engine, self.bank)
         self.regia_keys: set[str] = set()
         self.tunnel = Tunnel()
-        self.links = {"cloudflare": self.tunnel, "tailscale": Funnel()}
+        self.links = {"cloudflare": self.tunnel, "tailscale": Funnel(),
+                      "smistatore": Relay(lambda: config.load_settings().get("party_relay") or {})}
         self._last_url = None
+        self.wifi: dict = {}                  # rete degli ospiti per l'offline: {"ssid", "pass"}
+        self.lan_choice = ""                  # indirizzo scelto a mano se il PC e' su piu' reti
+        self.lan_seen = 0.0
+        self._ips: tuple[float, list[str]] = (0.0, [])
         self.base_port = base_port
         self.port: int | None = None
         self._server = None
@@ -421,16 +458,38 @@ class PartyService:
             return
         changed, self._last_url = self._last_url is not None, link.url
         if changed:
-            jc = self.party.joincard
-            self.party.joincard = {**jc, "on": True, "until": max(jc["until"], time.time() + 180) if jc["until"] or not jc["on"] else 0.0,
-                                   "show": ["qr"] + [x for x in jc["show"] if x != "qr"]}
-            self.party.dirty = True
+            self._show_qr()
+
+    def _show_qr(self, big: bool = False):
+        """il QR nuovo sullo schermo per 3 minuti (o finche' la regia lo toglie, se era gia' acceso)"""
+        jc = self.party.joincard
+        self.party.joincard = {**jc, "on": True, "until": max(jc["until"], time.time() + 180) if jc["until"] or not jc["on"] else 0.0,
+                               "show": ["qr"] + [x for x in jc["show"] if x != "qr"], **({"size": "grande"} if big else {})}
+        self.party.dirty = True
+
+    def go_offline(self):
+        """festa in corso e niente internet: compaiono i due QR (Wi-Fi e gioco)"""
+        self.set_internet(False)
+        self.lan_seen = 0.0
+        if self.party.players:
+            self._show_qr(big=True)
+
+    def ips(self) -> list[str]:
+        if time.time() - self._ips[0] > 5:
+            self._ips = (time.time(), lan_ips())
+        return self._ips[1]
+
+    def lan_ip(self) -> str:
+        ips = self.ips()
+        return self.lan_choice if self.lan_choice in ips else ips[0]
 
     def info(self) -> dict:
-        lan = f"http://{lan_ip()}:{self.port}/#k={self.party.token}" if self.port else None
+        lan = f"http://{self.lan_ip()}:{self.port}/#k={self.party.token}" if self.port else None
         t = self.tunnel.info()
         net = f"{t['url']}/#k={self.party.token}" if t.get("url") else None
-        return {"port": self.port, "lan_url": lan, "net_url": net, "tunnel": t, "pin": self.party.pin,
+        return {"port": self.port, "lan_url": lan, "net_url": net, "tunnel": t, "lan_ips": self.ips(), "lan_ip": self.lan_ip(),
+                "lan_seen": round(time.time() - self.lan_seen) if self.lan_seen else None,
+                "wifi": {"ssid": self.wifi.get("ssid") or "", "pass": self.wifi.get("pass") or ""}, "pin": self.party.pin,
                 "players": sum(1 for p in self.party.players.values() if p.status == "approved")}
 
     def shutdown(self):

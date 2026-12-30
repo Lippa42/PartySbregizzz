@@ -2,7 +2,7 @@
 
 Karaoke automatico per feste in casa (uso personale): separa voce e base, sincronizza il testo parola per parola, sfondi a ritmo, modalità festa con telefoni degli ospiti, regia dal telefono, TV e giochi.
 
-Versione attuale: **1.0.0-rc10**
+Versione attuale: **1.0.0-rc11**
 
 ## Struttura
 
@@ -69,8 +69,11 @@ Binari esterni che non sono nella repo e vanno aggiunti al momento del pacchetto
 - Niente clonazione di voci né caricature di persone reali.
 - Tutti i calcoli avvengono sui propri computer.
 
-## Ospiti da internet (5G)
+## Come entrano gli ospiti
 
-- **Internet, fisso** (consigliato): Tailscale Funnel. Una volta sola: installa Tailscale sul computer della festa, entra con il tuo account, poi in Party! → Festa scegli «Internet, fisso» e approva la pagina che si apre. L'indirizzo resta lo stesso anche se la linea cade. Gli ospiti non installano niente.
-- **Internet, riserva**: Cloudflare Quick Tunnel, senza account. Se il collegamento si riapre l'indirizzo cambia e il QR nuovo compare da solo sullo schermo.
-- L'indirizzo pubblico viene controllato di continuo; il QR resta valido per 12 ore anche se riavvii l'app («Nuovo QR» lo cambia subito).
+- **🛰️ Internet** (consigliato): uno "smistatore" gratuito nel tuo account Cloudflare (`engine/ksb_engine/party/smistatore.js`), con indirizzo fisso `party.<nome>.workers.dev` e senza dominio. Si prepara una volta sola da Party! → Festa → Internet: account gratuito, token, incolla. Il token non viene salvato. Se cade la linea del computer i telefoni restano collegati e si riprende da soli.
+- **📶 Offline**: computer e telefoni sulla stessa rete (router o Wi-Fi, anche senza internet). Con nome e password della rete salvati, sulla TV compaiono due QR: 1 Wi-Fi, 2 gioco.
+- **📌 Tailscale**: Tailscale Funnel, indirizzo fisso. Tailscale va installato sul computer della festa; gli ospiti non installano niente.
+- **☁️ Tunnel**: Cloudflare Quick Tunnel, senza account. Se si riapre l'indirizzo cambia e il QR nuovo compare sullo schermo.
+
+Il QR resta valido per 12 ore anche se riavvii l'app («Nuovo QR» lo cambia subito).

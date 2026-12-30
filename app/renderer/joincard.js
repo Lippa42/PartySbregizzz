@@ -18,7 +18,8 @@ export class JoinCard {
     setInterval(() => { if (this.hello.length && this.hello.some((h) => h.until < Date.now())) this.paint(); }, 1000);
   }
 
-  render(st, qrSrc) {
+  render(st, qrSrc, wifi) {
+    this.wifi = wifi || null;       // {src, ssid}: offline si entra in due passi, prima il Wi-Fi e poi il gioco
     this.st = st;
     const players = (st?.players || []).filter((p) => p.online);
     // nuovi arrivati (anche a riquadro spento, così quando lo si accende non saluta tutti insieme)
@@ -47,7 +48,7 @@ export class JoinCard {
     const hello = this.hello.at(-1);
     const songs = (this.st.setlist || []).slice(0, big ? 8 : 4);
     const board = (jc.board || []).slice(0, big ? 10 : 5);
-    const key = JSON.stringify([big, show, this.qr.replace(/[?&]t=\d+/, ''), ps.map((p) => p.id + p.nick), waiting, hello?.nick || '',
+    const key = JSON.stringify([big, show, this.qr.replace(/[?&]t=\d+/, ''), this.wifi, ps.map((p) => p.id + p.nick), waiting, hello?.nick || '',
       songs.map((x) => [x.title, x.by]), board.map((r) => [r.id, r.points])]);
     if (key === this.key) return;
     const first = !this.key || this.el.className === 'hidden';
@@ -60,10 +61,13 @@ export class JoinCard {
       const shown = big ? ps.slice(0, max) : ps.slice(-max).reverse();          // nell'angolo: gli ultimi arrivati
       const names = shown.map((p) => `<span class="jc-p" style="--c:${esc(p.color)}">${esc(p.nick)}</span>`).join('')
         + (ps.length > shown.length ? `<span class="jc-more">+${ps.length - shown.length}</span>` : '');
-      parts.push(`<div class="jc-sec jc-join"><div class="jc-qr"><img src="${esc(this.qr)}" alt=""></div>
+      parts.push(`<div class="jc-sec jc-join${this.wifi ? ' jc-two' : ''}">${this.wifi
+        ? `<div class="jc-steps"><div class="jc-step"><div class="jc-n"><b>1</b> Entra nel Wi-Fi</div><div class="jc-qr"><img src="${esc(this.wifi.src)}" alt=""></div><div class="jc-sub">${esc(this.wifi.ssid)}</div></div>
+           <div class="jc-step"><div class="jc-n"><b>2</b> Apri il gioco</div><div class="jc-qr"><img src="${esc(this.qr)}" alt=""></div><div class="jc-sub">Se dice «senza internet», resta connesso</div></div></div>`
+        : `<div class="jc-qr"><img src="${esc(this.qr)}" alt=""></div>`}
         <div class="jc-info">
           <div class="jc-title">${big ? 'Entra nella festa! 🎤' : 'Entra anche tu! 🎤'}</div>
-          <div class="jc-sub">Inquadra con la fotocamera del telefono</div>
+          <div class="jc-sub">${this.wifi ? 'Inquadra il QR 1, poi il QR 2' : 'Inquadra con la fotocamera del telefono'}</div>
           <div class="jc-count"><b>${ps.length}</b> ${ps.length === 1 ? 'collegato' : 'collegati'}${waiting ? `<small> · ${waiting} in arrivo</small>` : ''}</div>
           ${hello ? `<div class="jc-hello" style="--c:${esc(hello.color)}">👋 Ecco <b>${esc(hello.nick)}</b>!</div>` : ''}
           ${ps.length ? `<div class="jc-names">${names}</div>` : '<div class="jc-sub">Ancora nessuno: sii il primo!</div>'}

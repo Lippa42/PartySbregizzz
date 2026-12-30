@@ -74,6 +74,14 @@ export function initFesta(ctx) {
   }
   // cosa sta succedendo al collegamento da internet, in parole semplici
   function linkNote(t) {
+    if (t.via === 'smistatore') {
+      if (t.status === 'configura') return '';
+      if (t.status === 'errore') return `🔴 ${t.error}`;
+      if (t.health === 'linea') return '🔴 Questo computer è senza internet. I telefoni restano collegati e aspettano: quando torna la linea si riprende da soli, con lo stesso QR.';
+      if (t.health === 'giu') return '🟠 Non raggiungo il tuo indirizzo, riprovo da solo. Appena creato può volerci qualche minuto.';
+      if (t.status !== 'attivo') return 'Mi collego al tuo indirizzo…';
+      return `🟢 Collegato. Gli ospiti entrano dal loro 5G e il QR resta sempre questo. I calcoli restano su questo PC.${t.old ? ' ⚠️ Lo smistatore è di una versione vecchia: ricrealo da «Rifai la configurazione».' : ''}`;
+    }
     const fixed = t.via === 'tailscale';
     if (['manca', 'accedi', 'approva'].includes(t.status)) return `${t.error}. Si fa una volta sola: appena hai finito vado avanti da solo.`;
     if (t.status === 'errore') return `${fixed ? '' : 'Collegamento internet caduto, lo riapro da solo… '}${t.error || ''}`;
@@ -92,28 +100,71 @@ export function initFesta(ctx) {
     $$('#f-net button').forEach((b) => b.classList.toggle('on', b.dataset.n === (net === 'net' ? info.tunnel?.via || 'cloudflare' : 'lan')));
     const url = net === 'net' ? info.net_url : info.lan_url;
     const waiting = net === 'net' && !info.net_url;
+    const setup = net === 'net' && info.tunnel?.via === 'smistatore' && (info.tunnel.status === 'configura' || redo);
+    $('#f-setup').classList.toggle('hidden', !setup);
+    $('#f-qr').parentElement.classList.toggle('hidden', setup);
+    $('#f-wifi').classList.toggle('hidden', net !== 'lan');
+    if (net === 'lan') renderWifi();
     $('#f-qrwait').classList.toggle('hidden', !waiting);
     if (url && url !== shownUrl) $('#f-qr').src = qrUrl(net);
     $('#f-url').textContent = url ? url.replace(/#k=.*/, '#k=…') : '';
     if (url !== shownUrl) { shownUrl = url; if (S) onState(S); }   // aggiorna anche il QR sullo schermo
     const t = info.tunnel || {};
     $('#f-note').textContent = net === 'lan'
-      ? 'Funziona per chi è collegato allo stesso Wi-Fi di questo PC. Se Windows chiede il permesso per la rete, scegli «Reti private».'
+      ? 'Senza internet: gli ospiti entrano nella stessa rete di questo computer. Niente YouTube, le canzoni già pronte sì. Se Windows chiede il permesso per la rete, scegli «Reti private».'
       : linkNote(t);
     const act = $('#f-act');
-    act.classList.toggle('hidden', net !== 'net' || !t.action);
-    act.textContent = t.status === 'manca' ? 'Scarica Tailscale' : t.status === 'approva' ? 'Apri la pagina e approva' : 'Entra in Tailscale';
-    act.onclick = () => ksb.openExternal(t.action);
+    const again = net === 'net' && t.via === 'smistatore' && !setup && (t.status === 'errore' || t.old);
+    act.classList.toggle('hidden', !again && (net !== 'net' || !t.action));
+    act.textContent = again ? 'Rifai la configurazione' : t.status === 'manca' ? 'Scarica Tailscale' : t.status === 'approva' ? 'Apri la pagina e approva' : 'Entra in Tailscale';
+    act.onclick = () => { if (again) { redo = true; renderQr(); } else ksb.openExternal(t.action); };
     $('#f-pin').textContent = pinShown ? info.pin : '••••••';
     clearTimeout(infoTimer);
     // in modalità internet ricontrolla il tunnel: se si riapre l'indirizzo cambia e il QR va aggiornato
-    if (net === 'net') infoTimer = setTimeout(refreshInfo, waiting || t.status === 'errore' ? 1500 : 5000);
+    if (!setup) infoTimer = setTimeout(refreshInfo, net === 'net' && (waiting || t.status !== 'attivo' || t.health !== 'ok') ? 1500 : 5000);
     if (!$('#qr-overlay').classList.contains('hidden')) $('#qo-img').src = qrUrl(net);
   }
 
+  // ---------------------------------------------------------------- offline: rete degli ospiti
+  let redo = false, wifiShown = null;
+  function jcWifi() {
+    const w = info && net === 'lan' && info.wifi;
+    return w && w.ssid ? { src: api().media(`/party/qr.svg?which=wifi&v=${encodeURIComponent(w.ssid + w.pass.length + w.pass.slice(-3))}`), ssid: w.ssid } : null;
+  }
+  function renderWifi() {
+    const key = JSON.stringify([info.wifi, info.lan_ips, info.lan_ip]);
+    if (key !== wifiShown) {
+      wifiShown = key;
+      $('#fw-ssid').value = info.wifi.ssid; $('#fw-pass').value = info.wifi.pass;
+      $('#fw-ipw').classList.toggle('hidden', info.lan_ips.length < 2);
+      $('#fw-ip').innerHTML = info.lan_ips.map((x) => `<option ${x === info.lan_ip ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    }
+    $('#fw-test').textContent = info.lan_ip === '127.0.0.1' ? '🔴 Questo computer non è collegato a nessuna rete: collegalo al router, meglio via cavo.'
+      : info.lan_seen !== null ? '🟢 Un telefono è entrato da questa rete: funziona.'
+        : '🟡 Prova prima della festa: collega un telefono a questa rete e inquadra il QR. Se la pagina non si apre, la rete tiene separati i dispositivi (capita in locali e hotel) e serve un altro router.';
+  }
+  $('#fw-save').onclick = async () => {
+    info = { ...await api().post('/party/wifi', { ssid: $('#fw-ssid').value, pass: $('#fw-pass').value }), internet: false };
+    renderQr(); if (S) onState(S);
+    toast(info.wifi.ssid ? 'Sulla TV compariranno due QR: Wi-Fi e gioco' : 'Rete tolta', 'ok');
+  };
+  $('#fw-ip').onchange = async (e) => { info = { ...await api().post('/party/wifi', { ip: e.target.value }), internet: false }; renderQr(); };
+
+  // ---------------------------------------------------------------- smistatore: configurazione guidata
+  for (const [id, k] of [['fs-signup', 'signup'], ['fs-token', 'token']]) $('#' + id).onclick = async () => ksb.openExternal((await api().get('/party/relay/links'))[k]);
+  $('#fs-go').onclick = async () => {
+    const b = $('#fs-go'); b.disabled = true; $('#fs-msg').textContent = 'Creo il tuo indirizzo su Cloudflare…';
+    try {
+      info = { ...await api().post('/party/relay', { token: $('#fs-in').value }), internet: true };
+      redo = false; $('#fs-in').value = ''; $('#fs-msg').textContent = 'Il token serve solo adesso e non viene salvato.';
+      renderQr(); toast('Indirizzo fisso creato', 'ok');
+    } catch (e) { $('#fs-msg').textContent = `🔴 ${e.message || e}`; }
+    b.disabled = false;
+  };
+
   $('#f-net').onclick = async (e) => {
     const n = e.target.dataset.n; if (!n || n === (net === 'net' ? info?.tunnel?.via : 'lan')) return;
-    net = n === 'lan' ? 'lan' : 'net';
+    net = n === 'lan' ? 'lan' : 'net'; redo = false;
     info = await api().post('/party/internet', { on: net === 'net', via: n });
     info.internet = net === 'net';
     renderQr();
@@ -127,8 +178,11 @@ export function initFesta(ctx) {
   $('#f-showqr').onclick = () => showQrOverlay(true);
   $('#qr-overlay').onclick = () => showQrOverlay(false);
   function showQrOverlay(on) {
-    if (ctx.tvActive()) { ctx.toTv({ type: 'qr', on, src: qrUrl(net) }); return; }
+    if (ctx.tvActive()) { ctx.toTv({ type: 'qr', on, src: qrUrl(net), wifi: jcWifi() }); return; }
     $('#qo-img').src = qrUrl(net);
+    const w = jcWifi();
+    $('#qo-wifi').classList.toggle('hidden', !w);
+    if (w) { $('#qo-wimg').src = w.src; $('#qo-ssid').textContent = w.ssid; }
     $('#qr-overlay').classList.toggle('hidden', !on);
   }
 
@@ -152,7 +206,7 @@ export function initFesta(ctx) {
     stAt = performance.now();
     gameScore.update(scoreFor(st, 0));
     // QR "entra al volo": sulla TV se c'e' (arriva con lo stato), altrimenti qui sopra a tutto
-    joinCard.render(ctx.tvActive() ? { ...st, joincard: null } : st, jcQr());
+    joinCard.render(ctx.tvActive() ? { ...st, joincard: null } : st, jcQr(), jcWifi());
     tutorial.render(ctx.tvActive() ? null : st);
   }
   // il QR cambia solo se cambia l'indirizzo (es. tunnel riaperto): niente ricarichi a ogni aggiornamento
@@ -174,7 +228,7 @@ export function initFesta(ctx) {
         if (gaming) { stageOpen = true; ksb.setFullscreen(true); } else if (stageOpen) { stageOpen = false; if (!ctx.playerOpen?.()) ksb.setFullscreen(false); }
       }
     }
-    if (ctx.tvActive()) { ctx.toTv({ type: 'party', state: S, qr: info ? qrUrl(net) : null, jcqr: jcQr(), look }); $('#stage').classList.add('hidden'); stage.sleep(); return; }
+    if (ctx.tvActive()) { ctx.toTv({ type: 'party', state: S, qr: info ? qrUrl(net) : null, jcqr: jcQr(), jcwifi: jcWifi(), look }); $('#stage').classList.add('hidden'); stage.sleep(); return; }
     if (!gaming || !stageOpen) { $('#stage').classList.add('hidden'); stage.sleep(); return; }
     $('#stage').classList.remove('hidden');
     stage.render(S, { qr: info ? (net === 'net' ? info.net_url && qrUrl('net') : qrUrl('lan')) : null, look });
@@ -198,7 +252,7 @@ export function initFesta(ctx) {
     saveLook(look); showLook();
     prev.setLook(look);
     stage.setLook(look);
-    if (ctx.tvActive() && S) ctx.toTv({ type: 'party', state: S, qr: info ? qrUrl(net) : null, look });
+    if (ctx.tvActive() && S) ctx.toTv({ type: 'party', state: S, qr: info ? qrUrl(net) : null, jcqr: jcQr(), jcwifi: jcWifi(), look });
   }
   $('#gl-theme').onchange = (e) => { look = { ...look, theme: e.target.value }; applyLook(); if (look.theme === 'random') prev.pick(); };
   $('#gl-change').onchange = (e) => { look = { ...look, change: e.target.value }; applyLook(); };
@@ -655,6 +709,6 @@ export function initFesta(ctx) {
     get state() { return S; },
     syncStrokes,
     qrSrc: () => (info ? qrUrl(net) : null),
-    jcQr: () => jcQr(),
+    jcQr: () => jcQr(), jcWifi: () => jcWifi(),
   };
 }

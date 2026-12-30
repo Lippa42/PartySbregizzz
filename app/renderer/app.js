@@ -924,7 +924,7 @@ async function initTv() {
   ksb.onConsoleMsg((m) => {
     if (m.type === 'next') playNextInSetlist();
     if (m.type === 'now') { tvNow = m.now; reportNow(m.now && m.now.song_id ? m.now : null); }
-    if (m.type === 'ready' && festa?.state) ksb.tvSend({ type: 'party', state: festa.state, qr: festa.qrSrc(), jcqr: festa.jcQr() });
+    if (m.type === 'ready' && festa?.state) ksb.tvSend({ type: 'party', state: festa.state, qr: festa.qrSrc(), jcqr: festa.jcQr(), jcwifi: festa.jcWifi() });
     if (m.type === 'closed') refreshLibrary();
     if (m.type === 'need_strokes') festa?.syncStrokes();
   });
@@ -965,13 +965,13 @@ async function bootTv() {
     if (m.type === 'open') { try { await player.open(m.songId, { next: m.next }); } catch (e) { console.error(e); } }
     if (m.type === 'cmd') player.command(m.action, m.value);
     if (m.type === 'next_info') player.setNext(m.next);
-    if (m.type === 'qr') { $('#qo-img').src = m.src; $('#qr-overlay').classList.toggle('hidden', !m.on); }
+    if (m.type === 'qr') { $('#qo-img').src = m.src; const w = $('#qo-wifi'); w.classList.toggle('hidden', !m.wifi); if (m.wifi) { $('#qo-wimg').src = m.wifi.src; $('#qo-ssid').textContent = m.wifi.ssid; } $('#qr-overlay').classList.toggle('hidden', !m.on); }
     if (m.type === 'draw') stage.drawOp(m.m);
     if (m.type === 'strokes') stage.setStrokes(m.r.r, m.r.ops);
     if (m.type === 'clipat') stage.clipAt?.(m.seq, performance.now() + m.delay);
     if (m.type === 'party') {
       if (m.qr) $('#tv-qr').src = m.qr;
-      joinCard.render(m.state, m.jcqr || m.qr);
+      joinCard.render(m.state, m.jcqr || m.qr, m.jcwifi);
       tutorial.render(m.state);
       const gaming = m.state.mode !== 'karaoke';
       $('#stage').classList.toggle('hidden', !gaming);

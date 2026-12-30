@@ -944,3 +944,24 @@ body.lowfx .tb-bigball.roll,body.lowfx .tb-board i.last{animation:none}
 body.lowfx .framed .sc-bg:not(.none) { filter: brightness(.35); transform: none; }
 body.lowfx .framed .sc-fit, body.lowfx .framed .cl-pic { filter: none; }
 .warn-t { color: var(--warn, #ffb74d); font-weight: 600; }
+
+/* festa: modi di collegarsi, configurazione dello smistatore, due QR per l'offline */
+#f-net { display: grid; grid-template-columns: 1fr 1fr; }
+.f-setup { text-align: left; margin-top: 12px; padding: 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); width: 100%; box-sizing: border-box; }
+.f-setup.hidden { display: none; }
+.f-setup ol { margin: 8px 0 10px; padding-left: 1.3em; line-height: 1.5; font-size: 13px; }
+.f-setup .input { width: 100%; box-sizing: border-box; margin: 4px 0 8px; }
+.f-setup .link { background: none; border: 0; padding: 0; color: #c9a2ff; text-decoration: underline; cursor: pointer; font: inherit; }
+.qo-row { display: flex; gap: 6vh; justify-content: center; align-items: flex-start; }
+#qo-wifi.hidden, #qo-wifi.hidden + div .qo-2 { display: none; }
+#joincard .jc-steps { display: flex; gap: 2vh; justify-content: center; }
+#joincard .jc-step { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .8vh; }
+#joincard .jc-n { font-weight: 800; white-space: nowrap; }
+#joincard .jc-n b { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #ff3d9a; }
+#joincard.corner .jc-two { flex-direction: column; }
+#joincard.corner .jc-two .jc-step { max-width: 19vh; }
+#joincard.big .jc-two { width: auto; flex: 0 0 auto; max-width: none; }
+#joincard.big .jc-two .jc-qr { width: min(38vh, 24vw); height: min(38vh, 24vw); }
+#joincard.big .jc-two .jc-step { max-width: min(44vh, 28vw); }
+#joincard.big .jc-box:has(> .jc-sec:only-child) { width: auto; }
+.f-setup > b { display: block; margin-bottom: 8px; }
