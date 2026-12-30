@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc10",
+  "version": "1.0.0-rc11",
   "min_shell": "1.0.0-rc5",
-  "note": "Ospiti dal 5G più stabili: indirizzo fisso con Tailscale, collegamento che si controlla e si ripara da solo, foto più leggere.",
-  "ref": "93caed4e35be82c200cfae5717e806e61ce2fdc6"
+  "note": "Indirizzo fisso con lo smistatore: se cade la linea i telefoni restano collegati. Modalità offline con due QR: Wi-Fi e gioco.",
+  "ref": "d78ad64ec8377bdeb5254e76d1bd04ee162b6a92"
 }
